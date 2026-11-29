@@ -1,6 +1,6 @@
 import { createUniqueUserData } from '../data/factories.ts';
 import { getLoginCredentials } from '../utils/environment.ts';
-import { expect, test } from './fixtures.ts';
+import { expect, signedOutState, test } from './fixtures.ts';
 
 /** Authenticated UI scenarios for browsing and managing users. */
 test.describe('Users screen', { tag: '@users' }, () => {
@@ -13,12 +13,15 @@ test.describe('Users screen', { tag: '@users' }, () => {
       await expect(usersPage.addUserButton).toBeVisible();
       await expect(usersPage.refreshUsersButton).toBeVisible();
       await expect(usersPage.resetDataButton).toBeVisible();
-      await expect(usersPage.logoutLink).toBeVisible();
+      await expect(usersPage.logoutButton).toBeVisible();
       await expect(usersPage.usersTable).toBeVisible();
+      // The first column holds the select-all checkbox and has no text.
       await expect(usersPage.columnHeaders).toHaveText([
-        '#',
-        'Name',
-        'Email',
+        '',
+        'User',
+        'Role',
+        'Status',
+        'Experience',
         'Username',
         'Actions',
       ]);
@@ -39,7 +42,7 @@ test.describe('Users screen', { tag: '@users' }, () => {
       await expect(usersPage.getUserRow(testData.existingUsers.jane.name)).toBeVisible();
       const filteredCount = await usersPage.userRows.count();
       expect(filteredCount).toBeLessThan(unfilteredCount);
-      await expect(await usersPage.getColumnCells('Name')).toHaveText(
+      await expect(usersPage.userNameLinks).toHaveText(
         Array.from({ length: filteredCount }, () => nameMatcher),
       );
     },
@@ -90,66 +93,80 @@ test.describe('Users screen', { tag: '@users' }, () => {
     await usersPage.openAddUserDialog();
 
     await expect(usersPage.addUserDialog).toBeVisible();
-    await expect(usersPage.addUserNameInput).toBeVisible();
-    await expect(usersPage.addUserEmailInput).toBeVisible();
-    await expect(usersPage.addUserUsernameInput).toBeVisible();
-    await expect(usersPage.addUserPasswordInput).toBeVisible();
+    await expect(usersPage.nameInput).toBeVisible();
+    await expect(usersPage.emailInput).toBeVisible();
+    await expect(usersPage.usernameInput).toBeVisible();
+    await expect(usersPage.passwordInput).toBeVisible();
     await expect(usersPage.saveUserButton).toBeVisible();
 
-    await usersPage.fillAddUserForm(testData.newUser);
-    await expect(usersPage.addUserNameInput).toHaveValue(testData.newUser.name);
-    await usersPage.cancelAddUser();
+    await usersPage.nameInput.fill(testData.newUser.name);
+    await expect(usersPage.nameInput).toHaveValue(testData.newUser.name);
+    await usersPage.cancelUserDialog();
 
     await expect(usersPage.addUserDialog).toBeHidden();
+    await expect(usersPage.getUserRow(testData.newUser.name)).toHaveCount(0);
   });
 
-  test('shows validation when saving the add-user form empty', async ({
-    authenticatedUsersPage: usersPage,
-  }) => {
-    await usersPage.openAddUserDialog();
-    await usersPage.saveUserButton.click();
+  test(
+    'shows validation when saving the add-user form empty',
+    { tag: '@validation' },
+    async ({ authenticatedUsersPage: usersPage }) => {
+      await usersPage.openAddUserDialog();
+      await usersPage.saveUserButton.click();
 
-    await expect(usersPage.addUserValidationMessage).toBeVisible();
-    await expect(usersPage.addUserDialog).toBeVisible();
-    await usersPage.cancelAddUser();
-  });
+      for (const message of [
+        'Name is required.',
+        'Email is required.',
+        'Username is required.',
+        'Password is required.',
+        'Choose a role.',
+        'Choose a country.',
+        'Enter a date of birth.',
+        'Choose at least one skill.',
+      ]) {
+        await expect(usersPage.getFieldError(message)).toBeVisible();
+      }
+      await expect(usersPage.nameInput).toBeFocused();
+      await expect(usersPage.addUserDialog).toBeVisible();
+      await usersPage.cancelUserDialog();
+    },
+  );
 
-  test('opens a user row in edit mode with its existing values', async ({
+  test('opens the edit-user form with the user existing values', async ({
     authenticatedUsersPage: usersPage,
     testData,
   }) => {
     const jane = testData.existingUsers.jane;
     await usersPage.searchFor(jane.name);
 
-    const janeNameRow = usersPage.getUserRow(jane.name);
-    await expect(janeNameRow).toHaveCount(1);
-    // Edit mode moves the name into a textbox, so keep hold of the row by its user ID.
-    const janeRow = usersPage.getUserRowById(await usersPage.getRowUserId(janeNameRow));
-    await janeRow.getByRole('button', { name: 'Edit row' }).click();
+    const janeRow = usersPage.getUserRow(jane.name);
+    await expect(janeRow).toHaveCount(1);
+    await usersPage.openEditUserDialog(janeRow);
 
-    const editableFields = janeRow.getByRole('textbox');
-    await expect(editableFields).toHaveCount(3);
-    await expect(editableFields.nth(0)).toHaveValue(jane.name);
-    await expect(editableFields.nth(1)).toHaveValue(jane.email);
-    await expect(editableFields.nth(2)).toHaveValue(jane.username);
+    await expect(usersPage.editUserDialog).toBeVisible();
+    await expect(usersPage.nameInput).toHaveValue(jane.name);
+    await expect(usersPage.emailInput).toHaveValue(jane.email);
+    await expect(usersPage.usernameInput).toHaveValue(jane.username);
+    // Passwords are never sent to the browser; a blank one keeps the current password.
+    await expect(usersPage.passwordInput).toHaveValue('');
   });
 
   /**
-   * These tests start signed out. Logout revokes the API key on the server, so the logout test
-   * signs in with its own session: logging out of the shared signed-in state would revoke the key
-   * every other UI test uses.
+   * These tests start signed out, each in its own workspace. Logout revokes the session on the
+   * server, so the logout test signs in with its own session: logging out of the shared signed-in
+   * state would revoke the session every other UI test uses.
    */
   test.describe('when signed out', () => {
-    test.use({ storageState: { cookies: [], origins: [] } });
+    test.use({ storageState: async ({ baseURL }, use) => use(signedOutState(baseURL)) });
 
-    test('sends a visitor without a login token to the login page', async ({ page, loginPage }) => {
+    test('sends a visitor without a session to the login page', async ({ page, loginPage }) => {
       await page.goto('/usersPage.html');
 
       await expect(page).toHaveURL(/\/index\.html$/);
       await expect(loginPage.heading).toBeVisible();
     });
 
-    test('logs out, returns to the login form, and revokes the API key', async ({
+    test('logs out, returns to the login form, and revokes the session', async ({
       page,
       request,
       loginPage,
@@ -163,22 +180,25 @@ test.describe('Users screen', { tag: '@users' }, () => {
       await loginPage.goto();
       await loginPage.login(credentials.username, credentials.password);
       await expect(usersPage.heading).toBeVisible();
-      const apiKey = await usersPage.getStoredApiToken();
-      expect(apiKey).toBeTruthy();
+      // The session key is the HttpOnly "session" cookie, which also works as an x-api-key.
+      const sessionKey = (await page.context().cookies()).find(
+        (cookie) => cookie.name === 'session',
+      )?.value;
+      expect(sessionKey).toBeTruthy();
 
       await usersPage.logout();
 
-      await expect(page).toHaveURL(/\/index\.html$/);
+      await expect(page).toHaveURL(/\/index\.html\?reason=signed-out$/);
       await expect(loginPage.heading).toBeVisible();
-      await expect.poll(() => usersPage.getStoredApiToken()).toBeNull();
-      const response = await request.get('/api/users', { headers: { 'x-api-key': apiKey! } });
+      await expect(loginPage.notice).toHaveText("You've signed out.");
+      const response = await request.get('/api/users', { headers: { 'x-api-key': sessionKey! } });
       expect(response.status()).toBe(401);
     });
   });
 
   /** The users screen's behaviour when the users API fails, simulated with network mocks. */
   test.describe('when the users API fails', { tag: '@mocked' }, () => {
-    test('shows a fetch error when the users request fails at the network level', async ({
+    test('shows a load error when the users request fails at the network level', async ({
       authenticatedUsersPage: usersPage,
       usersApiMock,
       testData,
@@ -189,10 +209,12 @@ test.describe('Users screen', { tag: '@users' }, () => {
 
       await usersPage.refreshUsersButton.click();
 
-      await expect(usersPage.fetchFailedMessage).toBeVisible();
+      await expect(usersPage.loadFailedMessage).toBeVisible();
+      await expect(usersPage.usersTable).toBeHidden();
     });
 
-    test('shows a fetch error when the users API returns a server error page', async ({
+    test('shows a load error when the users API returns a server error page', async ({
+      page,
       authenticatedUsersPage: usersPage,
       usersApiMock,
     }) => {
@@ -204,25 +226,27 @@ test.describe('Users screen', { tag: '@users' }, () => {
 
       await usersPage.refreshUsersButton.click();
 
-      await expect(usersPage.fetchFailedMessage).toBeVisible();
+      await expect(usersPage.loadFailedMessage).toBeVisible();
+      await expect(page.getByText('Request failed (500)', { exact: true })).toBeVisible();
     });
 
-    test('returns to the login page and drops the token when the API key is rejected', async ({
+    test('returns to the login page with a notice when the session has expired', async ({
       page,
       loginPage,
       authenticatedUsersPage: usersPage,
       usersApiMock,
     }) => {
+      const expired = 'Your session has expired. Sign in again.';
       await usersApiMock.fulfill('list', 'GET', {
         status: 401,
-        json: { message: 'Unauthorized: Invalid API Key' },
+        json: { code: 'SESSION_EXPIRED', message: expired },
       });
 
       await usersPage.refreshUsersButton.click();
 
-      await expect(page).toHaveURL(/\/index\.html$/);
+      await expect(page).toHaveURL(/\/index\.html\?reason=expired$/);
       await expect(loginPage.heading).toBeVisible();
-      await expect.poll(() => usersPage.getStoredApiToken()).toBeNull();
+      await expect(loginPage.notice).toHaveText(expired);
     });
 
     test('shows an empty-state message when the API returns no users', async ({
@@ -257,26 +281,30 @@ test.describe('Users screen', { tag: '@users' }, () => {
       await usersApiMock.fulfill('list', 'POST', { status: 400, json: { message: rejection } });
 
       await usersPage.openAddUserDialog();
-      await usersPage.fillAddUserForm(user);
+      await usersPage.fillAddUserForm(user, testData.newUserProfile);
       await usersPage.saveUserButton.click();
 
-      await expect(usersPage.getAddUserError(rejection)).toBeVisible();
+      await expect(usersPage.userFormError).toHaveText(rejection);
       await expect(usersPage.addUserDialog).toBeVisible();
     });
 
-    test('shows a generic error when saving a user fails at the network level', async ({
+    test('keeps the add-user dialog open with an error when saving fails at the network level', async ({
       authenticatedUsersPage: usersPage,
       usersApiMock,
       testData,
     }) => {
+      const user = createUniqueUserData(testData.newUser);
       await usersApiMock.abort('list', 'POST');
 
       await usersPage.openAddUserDialog();
-      await usersPage.fillAddUserForm(createUniqueUserData(testData.newUser));
+      await usersPage.fillAddUserForm(user, testData.newUserProfile);
       await usersPage.saveUserButton.click();
 
-      await expect(usersPage.getAddUserError('Failed to add user.')).toBeVisible();
+      // The app shows the browser's own network error text, which differs between browsers.
+      await expect(usersPage.userFormError).toBeVisible();
+      await expect(usersPage.userFormError).not.toBeEmpty();
       await expect(usersPage.addUserDialog).toBeVisible();
+      await expect(usersPage.getUserRow(user.name)).toHaveCount(0);
     });
   });
 
@@ -298,11 +326,11 @@ test.describe('Users screen', { tag: '@users' }, () => {
     }) => {
       const { admin, alice, bob } = testData.mockUsers;
 
-      await expect(await usersPage.getColumnCells('Name')).toHaveText([alice.name, bob.name]);
+      await expect(usersPage.userNameLinks).toHaveText([alice.name, bob.name]);
       await expect(usersPage.getUserRowById(admin.id)).toHaveCount(0);
     });
 
-    test('shows no users until a slow users response arrives', async ({
+    test('shows loading placeholders and no users until a slow users response arrives', async ({
       page,
       authenticatedUsersPage: usersPage,
       usersApiMock,
@@ -314,14 +342,18 @@ test.describe('Users screen', { tag: '@users' }, () => {
       await page.reload();
       await usersRequest.received;
       await expect(usersPage.heading).toBeVisible();
+      await expect(usersPage.loadingBar).toBeVisible();
+      await expect(usersPage.loadingRows.first()).toBeVisible();
       await expect(usersPage.userRows).toHaveCount(0);
 
       await usersRequest.release({ status: 200, json: [alice, bob] });
 
       await expect(usersPage.userRows).toHaveCount(2);
+      await expect(usersPage.loadingBar).toBeHidden();
+      await expect(usersPage.loadingRows).toHaveCount(0);
     });
 
-    test('disables save while an inline edit is in flight, then shows the saved values', async ({
+    test('disables save while an edit is in flight, then shows the saved values', async ({
       authenticatedUsersPage: usersPage,
       usersApiMock,
       testData,
@@ -329,28 +361,31 @@ test.describe('Users screen', { tag: '@users' }, () => {
       const { alice } = testData.mockUsers;
       const updated = { ...alice, name: `${alice.name} Updated` };
       const row = usersPage.getUserRowById(alice.id);
-      const saveButton = usersPage.getRowButton(row, 'Save changes');
       const updateRequest = await usersApiMock.hold('user', 'PUT');
 
-      await usersPage.getRowButton(row, 'Edit row').click();
-      await usersPage.getRowEditFields(row).first().fill(updated.name);
-      await saveButton.click();
+      await usersPage.openEditUserDialog(row);
+      await usersPage.nameInput.fill(updated.name);
+      await usersPage.saveUserButton.click();
 
       const request = await updateRequest.received;
-      expect(request.postDataJSON()).toEqual({
+      const body = request.postDataJSON();
+      expect(body).toMatchObject({
         name: updated.name,
         email: alice.email,
         username: alice.username,
       });
-      await expect(saveButton).toBeDisabled();
+      // A blank password on the edit form keeps the current one, so none is sent.
+      expect(body).not.toHaveProperty('password');
+      await expect(usersPage.saveUserButton).toBeDisabled();
 
       await updateRequest.release({ status: 200, json: updated });
 
-      await expect(row.getByRole('cell', { name: updated.name, exact: true })).toBeVisible();
-      await expect(usersPage.getRowEditFields(row)).toHaveCount(0);
+      await expect(usersPage.editUserDialog).toBeHidden();
+      await expect(row.getByRole('link', { name: updated.name, exact: true })).toBeVisible();
+      await expect(usersPage.getToast(`Saved changes to ${updated.name}`)).toBeVisible();
     });
 
-    test('shows the server message when an inline edit is rejected', async ({
+    test('keeps the edit dialog open and shows the server message when an edit is rejected', async ({
       authenticatedUsersPage: usersPage,
       usersApiMock,
       testData,
@@ -360,14 +395,15 @@ test.describe('Users screen', { tag: '@users' }, () => {
       await usersApiMock.fulfill('user', 'PUT', { status: 400, json: { message: rejection } });
       const row = usersPage.getUserRowById(alice.id);
 
-      await usersPage.getRowButton(row, 'Edit row').click();
-      await usersPage.getRowEditFields(row).nth(1).fill(bob.email);
-      await usersPage.getRowButton(row, 'Save changes').click();
+      await usersPage.openEditUserDialog(row);
+      await usersPage.emailInput.fill(bob.email);
+      await usersPage.saveUserButton.click();
 
-      await expect(usersPage.getStatusMessage(rejection)).toBeVisible();
+      await expect(usersPage.userFormError).toHaveText(rejection);
+      await expect(usersPage.editUserDialog).toBeVisible();
     });
 
-    test('shows a generic error when an inline edit fails at the network level', async ({
+    test('keeps the edit dialog open with an error when an edit fails at the network level', async ({
       authenticatedUsersPage: usersPage,
       usersApiMock,
       testData,
@@ -375,23 +411,22 @@ test.describe('Users screen', { tag: '@users' }, () => {
       await usersApiMock.abort('user', 'PUT');
       const row = usersPage.getUserRowById(testData.mockUsers.alice.id);
 
-      await usersPage.getRowButton(row, 'Edit row').click();
-      await usersPage.getRowButton(row, 'Save changes').click();
+      await usersPage.openEditUserDialog(row);
+      await usersPage.saveUserButton.click();
 
-      await expect(usersPage.getStatusMessage('Failed to update user.')).toBeVisible();
+      // The app shows the browser's own network error text, which differs between browsers.
+      await expect(usersPage.userFormError).toBeVisible();
+      await expect(usersPage.userFormError).not.toBeEmpty();
+      await expect(usersPage.editUserDialog).toBeVisible();
     });
 
-    // The "#" column's numbers are drawn by a CSS counter, which is not in the DOM or the
-    // accessibility tree, so these tests check what the numbering depends on: row order, and that
-    // the column no longer shows user IDs.
-    test('shows a row-number column instead of user IDs', async ({
+    test('does not show user IDs in the table', async ({
       authenticatedUsersPage: usersPage,
       testData,
     }) => {
       const { alice, bob } = testData.mockUsers;
 
-      await expect(await usersPage.getColumnCells('Name')).toHaveText([alice.name, bob.name]);
-      await expect(await usersPage.getColumnCells('#')).toHaveText(['', '']);
+      await expect(usersPage.userNameLinks).toHaveText([alice.name, bob.name]);
       for (const { id } of [alice, bob]) {
         await expect(usersPage.usersTable.getByRole('cell', { name: String(id) })).toHaveCount(0);
       }
@@ -403,11 +438,12 @@ test.describe('Users screen', { tag: '@users' }, () => {
     }) => {
       const { alice } = testData.mockUsers;
 
-      await usersPage.getRowButton(usersPage.getUserRowById(alice.id), 'Delete row').click();
+      await usersPage.getRowButton(usersPage.getUserRowById(alice.id), 'Delete').click();
 
       await expect(usersPage.deleteUserDialog).toBeVisible();
+      await expect(usersPage.deleteUserDialog).toHaveAccessibleName(`Delete ${alice.name}?`);
       await expect(usersPage.deleteUserMessage).toHaveText(
-        `Delete ${alice.name} (${alice.username})? This can't be undone.`,
+        `${alice.name} (${alice.username}) will no longer be able to sign in. This can't be undone.`,
       );
       await expect(usersPage.cancelDeleteButton).toBeFocused();
     });
@@ -424,7 +460,7 @@ test.describe('Users screen', { tag: '@users' }, () => {
       });
       const row = usersPage.getUserRowById(alice.id);
 
-      await usersPage.getRowButton(row, 'Delete row').click();
+      await usersPage.getRowButton(row, 'Delete').click();
       await usersPage.cancelDeleteButton.click();
 
       await expect(usersPage.deleteUserDialog).toBeHidden();
@@ -445,7 +481,8 @@ test.describe('Users screen', { tag: '@users' }, () => {
       await expect(usersPage.deleteUserDialog).toBeHidden();
       await expect(usersPage.getUserRowById(alice.id)).toHaveCount(0);
       await expect(usersPage.getUserRowById(bob.id)).toBeVisible();
-      await expect(await usersPage.getColumnCells('Name')).toHaveText([bob.name]);
+      await expect(usersPage.userNameLinks).toHaveText([bob.name]);
+      await expect(usersPage.getToast(`Deleted ${alice.name}`)).toBeVisible();
     });
 
     test('keeps a row and shows the server message when a delete is refused', async ({
@@ -460,11 +497,11 @@ test.describe('Users screen', { tag: '@users' }, () => {
 
       await usersPage.deleteRow(row);
 
-      await expect(usersPage.getStatusMessage(refusal)).toBeVisible();
+      await expect(usersPage.errorToasts.filter({ hasText: refusal })).toBeVisible();
       await expect(row).toBeVisible();
     });
 
-    test('keeps a row and shows a generic error when a delete fails at the network level', async ({
+    test('keeps a row and shows an error when a delete fails at the network level', async ({
       authenticatedUsersPage: usersPage,
       usersApiMock,
       testData,
@@ -474,12 +511,33 @@ test.describe('Users screen', { tag: '@users' }, () => {
 
       await usersPage.deleteRow(row);
 
-      await expect(usersPage.getStatusMessage('Failed to delete user.')).toBeVisible();
+      await expect(usersPage.errorToasts).toBeVisible();
       await expect(row).toBeVisible();
     });
 
+    test('keeps the data and sends no request when a data reset is cancelled', async ({
+      page,
+      authenticatedUsersPage: usersPage,
+      testData,
+    }) => {
+      const resetRequests: string[] = [];
+      page.on('request', (request) => {
+        if (new URL(request.url()).pathname === '/api/users/reset-data') {
+          resetRequests.push(request.url());
+        }
+      });
+
+      await usersPage.resetDataButton.click();
+      await expect(usersPage.resetDataDialog).toBeVisible();
+      await usersPage.resetDataDialog.getByRole('button', { name: 'Cancel' }).click();
+
+      await expect(usersPage.resetDataDialog).toBeHidden();
+      await expect(usersPage.getUserRowById(testData.mockUsers.alice.id)).toBeVisible();
+      expect(resetRequests).toEqual([]);
+    });
+
     // The reset-data mock must answer before the request reaches the app: a real reset deletes
-    // users that tests running in parallel depend on.
+    // users that tests running in parallel in the same workspace depend on.
     test('reloads the users list after a data reset succeeds', async ({
       page,
       authenticatedUsersPage: usersPage,
@@ -496,11 +554,12 @@ test.describe('Users screen', { tag: '@users' }, () => {
         (request) => request.method() === 'GET' && new URL(request.url()).pathname === '/api/users',
       );
 
-      await usersPage.resetDataButton.click();
+      await usersPage.resetData();
 
       await reloadRequest;
       await expect(usersPage.userRows).toHaveCount(1);
       await expect(usersPage.getUserRowById(alice.id)).toBeVisible();
+      await expect(usersPage.getToast('Data reset to the sample users')).toBeVisible();
     });
 
     test('shows an error when a data reset returns a server error', async ({
@@ -513,20 +572,22 @@ test.describe('Users screen', { tag: '@users' }, () => {
         json: { message: failure, error: 'ENOENT: data-backup.json not found' },
       });
 
-      await usersPage.resetDataButton.click();
+      await usersPage.resetData();
 
-      await expect(usersPage.getStatusMessage(failure)).toBeVisible();
+      await expect(usersPage.errorToasts.filter({ hasText: failure })).toBeVisible();
     });
 
     test('shows an error when a data reset fails at the network level', async ({
       authenticatedUsersPage: usersPage,
       usersApiMock,
+      testData,
     }) => {
       await usersApiMock.abort('resetData', 'PUT');
 
-      await usersPage.resetDataButton.click();
+      await usersPage.resetData();
 
-      await expect(usersPage.getStatusMessage('Failed to reset data.')).toBeVisible();
+      await expect(usersPage.errorToasts).toBeVisible();
+      await expect(usersPage.getUserRowById(testData.mockUsers.alice.id)).toBeVisible();
     });
   });
 });

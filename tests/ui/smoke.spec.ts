@@ -1,9 +1,22 @@
-import { expect, test } from './fixtures.ts';
+import { expect, signedOutState, test } from './fixtures.ts';
 import type { Page } from '@playwright/test';
+
+/**
+ * Responses that are expected while signed out: the sign-in page asks `GET /api/me` whether the
+ * browser is already signed in, and a 401 means it is not. The browser logs each such 401 as a
+ * console error for the request's URL.
+ */
+const expectedSignedOutResponses = [{ status: 401, path: '/api/me' }];
 
 function collectSmokeDiagnostics(page: Page, relevantOrigins: string[]) {
   const origins = new Set(relevantOrigins.map((url) => new URL(url).origin));
   const errors: string[] = [];
+  const isExpected = (url: string, status?: number) =>
+    expectedSignedOutResponses.some(
+      (expected) =>
+        new URL(url).pathname === expected.path &&
+        (status === undefined || status === expected.status),
+    );
   const isRelevant = (url: string) => {
     try {
       return origins.has(new URL(url).origin);
@@ -13,7 +26,12 @@ function collectSmokeDiagnostics(page: Page, relevantOrigins: string[]) {
   };
 
   page.on('console', (message) => {
-    if (message.type() === 'error' && isRelevant(message.location().url)) {
+    const url = message.location().url;
+    if (
+      message.type() === 'error' &&
+      isRelevant(url) &&
+      !(isExpected(url) && message.text().includes('401'))
+    ) {
       errors.push(`Console error: ${message.text()}`);
     }
   });
@@ -25,7 +43,11 @@ function collectSmokeDiagnostics(page: Page, relevantOrigins: string[]) {
     }
   });
   page.on('response', (response) => {
-    if (isRelevant(response.url()) && response.status() >= 400) {
+    if (
+      isRelevant(response.url()) &&
+      response.status() >= 400 &&
+      !isExpected(response.url(), response.status())
+    ) {
       errors.push(`HTTP ${response.status()}: ${response.request().method()} ${response.url()}`);
     }
   });
@@ -39,6 +61,9 @@ function collectSmokeDiagnostics(page: Page, relevantOrigins: string[]) {
 
 /** Smoke checks for the real app home page and its Swagger navigation. */
 test.describe('Application home smoke tests', { tag: '@smoke' }, () => {
+  // The home page is the sign-in page, which a signed-in browser skips.
+  test.use({ storageState: async ({ baseURL }, use) => use(signedOutState(baseURL)) });
+
   test('loads the application home page and login form', async ({ page, loginPage, baseURL }) => {
     if (!baseURL) {
       throw new Error('BASE_URL is required for UI smoke diagnostics');
@@ -46,15 +71,9 @@ test.describe('Application home smoke tests', { tag: '@smoke' }, () => {
     const diagnostics = collectSmokeDiagnostics(page, [baseURL]);
     await page.goto('/');
 
-    await expect(page).toHaveTitle('Users App');
-    await expect(
-      page.getByRole('heading', { name: 'Welcome to Users App', level: 1 }),
-    ).toBeVisible();
-    await expect(
-      page.getByText('Manage users, refresh data, and inspect the API from one place.'),
-    ).toBeVisible();
-    await expect(page.getByRole('link', { name: 'UI', exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Swagger Docs' })).toHaveAttribute(
+    await expect(page).toHaveTitle('Sign in · Users App');
+    await expect(page.getByText('Manage users and explore the demo API.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'API docs' })).toHaveAttribute(
       'href',
       /\/api-docs\/?$/,
     );
@@ -73,10 +92,10 @@ test.describe('Application home smoke tests', { tag: '@smoke' }, () => {
     const diagnostics = collectSmokeDiagnostics(page, [baseURL]);
     await page.goto('/');
 
-    const docsLink = page.getByRole('link', { name: 'Swagger Docs' });
+    const docsLink = page.getByRole('link', { name: 'API docs' });
     const docsHref = await docsLink.getAttribute('href');
     if (!docsHref) {
-      throw new Error('Swagger Docs link is missing its href');
+      throw new Error('API docs link is missing its href');
     }
     const docsOrigin = new URL(docsHref, baseURL).origin;
     const docsDiagnostics: ReturnType<typeof collectSmokeDiagnostics>[] = [];

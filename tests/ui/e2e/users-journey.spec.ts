@@ -1,12 +1,13 @@
-import { expect, test } from '../fixtures.ts';
+import { expect, signedOutState, test } from '../fixtures.ts';
 import { createUniqueUserData } from '../../data/factories.ts';
 import { assertTestDataTargetIsSafe, getLoginCredentials } from '../../utils/environment.ts';
 
 /** End-to-end user journeys for authentication and user management. */
 test.describe('Users end-to-end journey', { tag: '@e2e' }, () => {
-  // These journeys log in through the form, so they start signed out. The first one logs out,
-  // which revokes its API key; that must not be the key the shared signed-in state uses.
-  test.use({ storageState: { cookies: [], origins: [] } });
+  // These journeys log in through the form, so they start signed out, each in a new workspace the
+  // API fixtures share. The first one logs out, which revokes its API key; that must not be the
+  // key the shared signed-in state uses.
+  test.use({ storageState: async ({ baseURL }, use) => use(signedOutState(baseURL)) });
 
   test('logs in, searches for a user, and logs out', async ({
     page,
@@ -30,8 +31,9 @@ test.describe('Users end-to-end journey', { tag: '@e2e' }, () => {
     await expect(usersPage.getUserRow(jane.name)).toBeVisible();
 
     await usersPage.logout();
-    await expect(page).toHaveURL(/\/index\.html$/);
+    await expect(page).toHaveURL(/\/index\.html\?reason=signed-out$/);
     await expect(loginPage.heading).toBeVisible();
+    await expect(loginPage.notice).toHaveText("You've signed out.");
   });
 
   test(
@@ -56,32 +58,30 @@ test.describe('Users end-to-end journey', { tag: '@e2e' }, () => {
         await expect(usersPage.heading).toBeVisible();
 
         await usersPage.openAddUserDialog();
-        await usersPage.fillAddUserForm(newUser);
+        await usersPage.fillAddUserForm(newUser, testData.newUserProfile);
         await usersPage.saveUserButton.click();
 
         await expect(usersPage.addUserDialog).toBeHidden();
+        await expect(usersPage.getToast(`Added ${newUser.name}`)).toBeVisible();
         await expect(usersPage.getUserRow(newUser.name)).toBeVisible();
 
-        // Editing moves the name into a textbox, so keep hold of the row by its user ID.
+        // The name changes, so keep hold of the row by its user ID.
         const newUserId = await usersPage.getRowUserId(usersPage.getUserRow(newUser.name));
         const newUserRow = usersPage.getUserRowById(newUserId);
-        await newUserRow.getByRole('button', { name: 'Edit row' }).click();
-        await newUserRow.getByRole('textbox').nth(0).fill(updatedName);
-        await newUserRow.getByRole('button', { name: 'Save changes' }).click();
+        await usersPage.openEditUserDialog(newUserRow);
+        await usersPage.nameInput.fill(updatedName);
+        await usersPage.saveUserButton.click();
 
-        const updatedUserRow = usersPage.getUserRow(updatedName);
-        await expect(updatedUserRow).toBeVisible();
-        await expect(updatedUserRow).toContainText(newUser.email);
+        await expect(usersPage.editUserDialog).toBeHidden();
+        await expect(newUserRow.getByRole('link', { name: updatedName })).toBeVisible();
+        await expect(newUserRow).toContainText(newUser.email);
 
-        await usersPage.deleteRow(updatedUserRow);
+        await usersPage.deleteRow(newUserRow);
+        await expect(usersPage.getUserRowById(newUserId)).toHaveCount(0);
         await expect(usersPage.getUserRow(updatedName)).toHaveCount(0);
       } finally {
-        const createdUser = (await usersApi.listUsers()).find(
-          (user) => user.email === newUser.email,
-        );
-        if (createdUser) {
-          await usersApi.deleteUserIfPresent(createdUser.id);
-        }
+        // The API fixtures sign in to this browser's workspace, so they see the user it added.
+        await usersApi.deleteUsersByEmail([newUser.email]);
       }
     },
   );

@@ -3,7 +3,7 @@ import { createUniqueUserData } from '../data/factories.ts';
 import { assertTestDataTargetIsSafe } from '../utils/environment.ts';
 import { expect, test } from './fixtures.ts';
 import { parseApiResponse } from './utils/parse-response.ts';
-import { ApiErrorSchema, ApiUserSchema } from './utils/schemas.ts';
+import { ApiErrorSchema, ApiUserSchema, ApiValidationErrorSchema } from './utils/schemas.ts';
 import type { UsersApiClient } from './utils/users-api-client.ts';
 
 /** Contract and CRUD smoke coverage for the documented users API. */
@@ -37,7 +37,7 @@ test.describe('Users API', { tag: '@api' }, () => {
     usersApi,
   }) => {
     const response = await usersApi.createUserResponse({});
-    const error = await parseApiResponse(response, ApiErrorSchema, 400);
+    const error = await parseApiResponse(response, ApiValidationErrorSchema, 400);
 
     expect(error.message).toBe('All fields are required for each user');
   });
@@ -144,7 +144,7 @@ test.describe('Users API', { tag: '@api' }, () => {
       const response = await usersApi.createUserResponse(duplicate);
       await deleteIfCreated(usersApi, response);
 
-      const error = await parseApiResponse(response, ApiErrorSchema, 400);
+      const error = await parseApiResponse(response, ApiValidationErrorSchema, 400);
       expect(error.message).toBe(`Email ${apiTestUser.email} already exists`);
     },
   );
@@ -160,7 +160,7 @@ test.describe('Users API', { tag: '@api' }, () => {
       const response = await usersApi.createUserResponse(duplicate);
       await deleteIfCreated(usersApi, response);
 
-      const error = await parseApiResponse(response, ApiErrorSchema, 400);
+      const error = await parseApiResponse(response, ApiValidationErrorSchema, 400);
       expect(error.message).toBe(`Username ${apiTestUser.username} already exists`);
     },
   );
@@ -216,7 +216,7 @@ test.describe('Users API', { tag: '@api' }, () => {
       try {
         const response = await usersApi.bulkAddUsersResponse([valid, incomplete]);
 
-        const error = await parseApiResponse(response, ApiErrorSchema, 400);
+        const error = await parseApiResponse(response, ApiValidationErrorSchema, 400);
         expect(error.message).toBe('All fields are required for each user');
         await expectNoUserWithEmail(usersApi, valid.email);
       } finally {
@@ -235,7 +235,7 @@ test.describe('Users API', { tag: '@api' }, () => {
       try {
         const response = await usersApi.bulkAddUsersResponse([valid, duplicate]);
 
-        const error = await parseApiResponse(response, ApiErrorSchema, 400);
+        const error = await parseApiResponse(response, ApiValidationErrorSchema, 400);
         expect(error.message).toBe(`Email ${apiTestUser.email} already exists`);
         await expectNoUserWithEmail(usersApi, valid.email);
       } finally {
@@ -255,7 +255,7 @@ test.describe('Users API', { tag: '@api' }, () => {
       try {
         const response = await usersApi.bulkAddUsersResponse([first, second]);
 
-        const error = await parseApiResponse(response, ApiErrorSchema, 400);
+        const error = await parseApiResponse(response, ApiValidationErrorSchema, 400);
         expect(error.message).toBe(`Username ${first.username} already exists`);
         await expectNoUserWithEmail(usersApi, first.email);
       } finally {

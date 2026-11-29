@@ -6,17 +6,30 @@ import {
   fetchOpenApiDocument,
   getOperation,
   listOperations,
+  resolveRefs,
 } from './utils/openapi.ts';
-import { ApiErrorSchema, ApiKeySchema, ApiMessageSchema } from './utils/schemas.ts';
+import {
+  ApiErrorSchema,
+  ApiMessageSchema,
+  ApiSessionSchema,
+  ApiUserRecordSchema,
+  ApiValidationErrorSchema,
+} from './utils/schemas.ts';
 import { usersApiOperations } from './utils/users-api-client.ts';
 
 /**
  * The Zod schema the suite validates each documented JSON response with, keyed `METHOD /path STATUS`.
- * Every response the OpenAPI document gives a JSON schema must appear here.
+ * Every response of an operation the API client calls that the OpenAPI document gives a JSON
+ * schema must appear here.
  */
 const responseSchemas: Record<string, z.ZodType> = {
-  'POST /login 200': ApiKeySchema,
+  'POST /login 200': ApiSessionSchema,
   'POST /login 401': ApiErrorSchema,
+  'GET /users 400': ApiValidationErrorSchema,
+  'POST /users 201': ApiUserRecordSchema,
+  'POST /users 400': ApiValidationErrorSchema,
+  'POST /users/bulk 400': ApiValidationErrorSchema,
+  'PUT /users/{id} 400': ApiValidationErrorSchema,
   'PUT /users/reset-data 200': ApiMessageSchema,
   'PUT /users/reset-data 500': ApiErrorSchema,
 };
@@ -47,8 +60,10 @@ test.describe('Users API OpenAPI contract', { tag: ['@api', '@contract'] }, () =
     document = await fetchOpenApiDocument(request);
   });
 
-  test('documents exactly the operations the API client calls', () => {
-    expect(listOperations(document).sort()).toEqual([...usersApiOperations].sort());
+  // The API documents many operations the suite does not call (registration, mail, CSV import,
+  // test support...), so this checks one direction: nothing the client calls is undocumented.
+  test('documents every operation the API client calls', () => {
+    expect(listOperations(document)).toEqual(expect.arrayContaining([...usersApiOperations]));
   });
 
   test('documents POST /login as not needing an API key', () => {
@@ -64,8 +79,8 @@ test.describe('Users API OpenAPI contract', { tag: ['@api', '@contract'] }, () =
     expect(document.security).toContainEqual({ ApiKeyAuth: [] });
   });
 
-  test('gives every documented JSON response a schema the tests validate with', () => {
-    const documented = listOperations(document).flatMap((operation) =>
+  test('gives every documented JSON response of the client operations a test schema', () => {
+    const documented = [...usersApiOperations].flatMap((operation) =>
       Object.entries(getOperation(document, operation).responses)
         .filter(([, response]) => response.content?.['application/json']?.schema)
         .map(([status]) => `${operation} ${status}`),
@@ -82,31 +97,18 @@ test.describe('Users API OpenAPI contract', { tag: ['@api', '@contract'] }, () =
       ]?.schema;
 
       expect(documented, `${key} has no documented JSON schema`).toBeDefined();
-      expect(compareWithZodSchema(documented!, schema), key).toEqual([]);
+      expect(compareWithZodSchema(resolveRefs(document, documented!), schema), key).toEqual([]);
     }
   });
 
-  /** Gaps in the document that the app should fix; each test passes once its gap is closed. */
-  test.describe('known documentation gaps', () => {
-    test.fail(
-      'documents every status the API returns',
-      {
-        annotation: {
-          type: 'app-defect',
-          description:
-            'The document omits 204 for GET /users and GET /users/search, and 403 for DELETE /users/{id}',
-        },
-      },
-      () => {
-        const undocumented = Object.entries(observedStatuses).flatMap(([operation, statuses]) => {
-          const documented = Object.keys(getOperation(document, operation).responses);
-          return statuses
-            .filter((status) => !documented.includes(status))
-            .map((status) => `${operation} ${status}`);
-        });
+  test('documents every status the API returns', () => {
+    const undocumented = Object.entries(observedStatuses).flatMap(([operation, statuses]) => {
+      const documented = Object.keys(getOperation(document, operation).responses);
+      return statuses
+        .filter((status) => !documented.includes(status))
+        .map((status) => `${operation} ${status}`);
+    });
 
-        expect(undocumented).toEqual([]);
-      },
-    );
+    expect(undocumented).toEqual([]);
   });
 });

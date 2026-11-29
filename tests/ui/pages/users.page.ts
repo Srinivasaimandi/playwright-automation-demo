@@ -1,7 +1,10 @@
 import type { Locator, Page } from '@playwright/test';
-import type { NewUserData } from '../../data/users.ts';
+import type { NewUserData, UserFormProfile } from '../../data/users.ts';
 
-/** Locators and actions for the users list and add-user dialog. */
+/** The localStorage key under which the app keeps the browser's workspace name. */
+export const workspaceStorageKey = 'users-app-workspace';
+
+/** Locators and actions for the users list, the add/edit-user dialog and its confirmations. */
 export class UsersPage {
   private readonly page: Page;
   readonly heading: Locator;
@@ -9,57 +12,90 @@ export class UsersPage {
   readonly addUserButton: Locator;
   readonly refreshUsersButton: Locator;
   readonly resetDataButton: Locator;
-  readonly logoutLink: Locator;
+  readonly logoutButton: Locator;
   readonly usersTable: Locator;
   readonly columnHeaders: Locator;
   readonly userRows: Locator;
-  readonly fetchFailedMessage: Locator;
+  readonly userNameLinks: Locator;
+  readonly loadingBar: Locator;
+  readonly loadingRows: Locator;
+  readonly loadFailedMessage: Locator;
   readonly noUsersMessage: Locator;
+  readonly userDialog: Locator;
   readonly addUserDialog: Locator;
-  readonly addUserValidationMessage: Locator;
-  readonly addUserNameInput: Locator;
-  readonly addUserEmailInput: Locator;
-  readonly addUserUsernameInput: Locator;
-  readonly addUserPasswordInput: Locator;
+  readonly editUserDialog: Locator;
+  readonly userFormError: Locator;
+  readonly nameInput: Locator;
+  readonly emailInput: Locator;
+  readonly usernameInput: Locator;
+  readonly passwordInput: Locator;
+  readonly roleSelect: Locator;
+  readonly countryInput: Locator;
+  readonly countryOptions: Locator;
+  readonly dateOfBirthInput: Locator;
   readonly saveUserButton: Locator;
-  readonly cancelAddUserButton: Locator;
+  readonly cancelUserButton: Locator;
   readonly deleteUserDialog: Locator;
   readonly deleteUserMessage: Locator;
   readonly confirmDeleteButton: Locator;
   readonly cancelDeleteButton: Locator;
+  readonly resetDataDialog: Locator;
+  readonly confirmResetButton: Locator;
+  readonly errorToasts: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.heading = page.getByRole('heading', { name: 'Users List', level: 1 });
-    this.searchInput = page.getByRole('textbox', { name: 'Search by name or email...' });
-    this.addUserButton = page.getByRole('button', { name: 'Add user' });
-    this.refreshUsersButton = page.getByRole('button', { name: 'Refresh users' });
-    this.resetDataButton = page.getByRole('button', { name: 'Reset data' });
-    this.logoutLink = page.getByRole('link', { name: 'Logout' });
+    // The heading also holds the user count, whose aria-label adds "user count" to its name.
+    this.heading = page.getByRole('heading', { name: /^Users\b/, level: 1 });
+    this.searchInput = page.getByRole('searchbox', { name: 'Search by name, email or username' });
+    // Scoped to the page head: the empty state and the add dialog have "Add user" buttons too.
+    this.addUserButton = page
+      .getByRole('main')
+      .getByRole('button', { name: 'Add user', exact: true })
+      .first();
+    this.refreshUsersButton = page.getByRole('button', { name: 'Refresh', exact: true });
+    this.resetDataButton = page.getByRole('main').getByRole('button', { name: 'Reset data' });
+    this.logoutButton = page.getByRole('button', { name: 'Log out' });
     this.usersTable = page.getByRole('table');
     this.columnHeaders = this.usersTable.getByRole('columnheader');
-    this.userRows = this.usersTable.getByRole('rowgroup').nth(1).getByRole('row');
-    // The page's status banner has no accessible role, so each message is located by its text.
-    this.fetchFailedMessage = page.getByText('Failed to fetch users.', { exact: true });
-    this.noUsersMessage = page.getByText('No users found.', { exact: true });
-    this.addUserDialog = page.getByRole('dialog', { name: 'Add User' });
-    this.addUserValidationMessage = this.addUserDialog.getByText('Please fill out all fields.', {
-      exact: true,
+    // While loading, the table body holds placeholder rows; the app marks real rows "user-row".
+    this.userRows = this.usersTable.getByTestId('user-row');
+    this.userNameLinks = this.userRows.getByRole('link');
+    this.loadingBar = page.getByRole('progressbar', { name: 'Loading users' });
+    this.loadingRows = this.usersTable.getByTestId('loading-row');
+    // The table's empty and error states are plain text with no accessible role.
+    this.loadFailedMessage = page.getByText("Couldn't load users", { exact: true });
+    this.noUsersMessage = page.getByText('No users yet', { exact: true });
+
+    // Add and edit share one dialog; only its title and save button change.
+    this.userDialog = page.getByRole('dialog', { name: /^(Add|Edit) user$/ });
+    this.addUserDialog = page.getByRole('dialog', { name: 'Add user' });
+    this.editUserDialog = page.getByRole('dialog', { name: 'Edit user' });
+    this.userFormError = this.userDialog.getByRole('alert');
+    this.nameInput = this.userDialog.getByRole('textbox', { name: 'Name', exact: true });
+    this.emailInput = this.userDialog.getByRole('textbox', { name: 'Email', exact: true });
+    this.usernameInput = this.userDialog.getByRole('textbox', { name: 'Username', exact: true });
+    this.passwordInput = this.userDialog.getByRole('textbox', { name: 'Password', exact: true });
+    this.roleSelect = this.userDialog.getByRole('combobox', { name: 'Role' });
+    this.countryInput = this.userDialog.getByRole('combobox', { name: 'Country' });
+    this.countryOptions = this.userDialog.getByRole('listbox', { name: 'Countries' });
+    this.dateOfBirthInput = this.userDialog.getByRole('textbox', { name: 'Date of birth' });
+    this.saveUserButton = this.userDialog.getByRole('button', {
+      name: /^(Add user|Save changes)$/,
     });
-    this.addUserNameInput = this.addUserDialog.getByRole('textbox', { name: 'Name', exact: true });
-    this.addUserEmailInput = this.addUserDialog.getByRole('textbox', { name: 'Email' });
-    this.addUserUsernameInput = this.addUserDialog.getByRole('textbox', { name: 'Username' });
-    this.addUserPasswordInput = this.addUserDialog.getByRole('textbox', { name: 'Password' });
-    this.saveUserButton = this.addUserDialog.getByRole('button', { name: 'Save' });
-    this.cancelAddUserButton = this.addUserDialog.getByRole('button', { name: 'Cancel' });
-    this.deleteUserDialog = page.getByRole('alertdialog', { name: 'Delete User' });
-    // The dialog's description is its confirmation text, e.g. "Delete Jane Smith (janesmith)? ...".
+    this.cancelUserButton = this.userDialog.getByRole('button', { name: 'Cancel', exact: true });
+
+    this.deleteUserDialog = page.getByRole('dialog', { name: /^Delete .+\?$/ });
     this.deleteUserMessage = this.deleteUserDialog.getByRole('paragraph');
-    this.confirmDeleteButton = this.deleteUserDialog.getByRole('button', { name: 'Delete' });
+    this.confirmDeleteButton = this.deleteUserDialog.getByRole('button', { name: 'Delete user' });
     this.cancelDeleteButton = this.deleteUserDialog.getByRole('button', { name: 'Cancel' });
+    this.resetDataDialog = page.getByRole('dialog', { name: 'Reset all data?' });
+    this.confirmResetButton = this.resetDataDialog.getByRole('button', { name: 'Reset data' });
+    // Toasts share role "status" with other live regions; the app marks failures "toast-error".
+    this.errorToasts = page.getByTestId('toast-error');
   }
 
-  /** Filters the visible users by a name or email query. */
+  /** Filters the visible users by a name, email or username query. */
   async searchFor(query: string) {
     await this.searchInput.fill(query);
   }
@@ -69,91 +105,97 @@ export class UsersPage {
     await this.addUserButton.click();
   }
 
-  /** Enters a complete user payload into the add-user dialog. */
-  async fillAddUserForm(user: NewUserData) {
-    await this.addUserNameInput.fill(user.name);
-    await this.addUserEmailInput.fill(user.email);
-    await this.addUserUsernameInput.fill(user.username);
-    await this.addUserPasswordInput.fill(user.password);
-  }
-
-  /** Locates a message in the page's status banner, which has no accessible role. */
-  getStatusMessage(message: string) {
-    return this.page.getByText(message, { exact: true });
-  }
-
-  /** Locates one of a row's action buttons by its accessible name. */
-  getRowButton(row: Locator, name: 'Edit row' | 'Delete row' | 'Save changes' | 'Cancel editing') {
-    return row.getByRole('button', { name });
-  }
-
-  /** Locates a row's inline-edit textboxes, in column order: name, email, username. */
-  getRowEditFields(row: Locator) {
-    return row.getByRole('textbox');
-  }
-
-  /** Locates an error message shown inside the add-user dialog. */
-  getAddUserError(message: string) {
-    return this.addUserDialog.getByText(message, { exact: true });
-  }
-
-  /** Reads the login token the page stores for API calls, or null when signed out. */
-  async getStoredApiToken() {
-    return this.page.evaluate(() => localStorage.getItem('x-api-token'));
-  }
-
-  /** Closes the add-user dialog without saving its draft. */
-  async cancelAddUser() {
-    await this.cancelAddUserButton.click();
-  }
-
-  /** Deletes a row's user: clicks its delete button, then confirms in the delete dialog. */
-  async deleteRow(row: Locator) {
-    await this.getRowButton(row, 'Delete row').click();
-    await this.confirmDeleteButton.click();
-  }
-
-  /** Ends the current session through the page's logout link. */
-  async logout() {
-    await this.logoutLink.click();
+  /** Opens the edit-user dialog for a row's user. */
+  async openEditUserDialog(row: Locator) {
+    await this.getRowButton(row, 'Edit').click();
   }
 
   /**
-   * Locates every body cell under the column with the given header text.
-   * Cells expose no column-specific accessible name, so the header's position is resolved at runtime
-   * to keep lookups correct if columns are reordered.
+   * Fills every field the add-user form requires: the account details, then the profile.
+   * Save stays disabled until the app has checked that the username is free, so clicking it
+   * afterwards waits for that check.
    */
-  async getColumnCells(header: string) {
-    await this.columnHeaders.first().waitFor();
-    const headers = (await this.columnHeaders.allInnerTexts()).map((text) => text.trim());
-    const index = headers.indexOf(header);
-    if (index === -1) {
-      throw new Error(`Users table has no "${header}" column. Found: ${headers.join(', ')}`);
+  async fillAddUserForm(user: NewUserData, profile: UserFormProfile) {
+    await this.nameInput.fill(user.name);
+    await this.emailInput.fill(user.email);
+    await this.usernameInput.fill(user.username);
+    await this.passwordInput.fill(user.password);
+    await this.roleSelect.selectOption({ label: profile.role });
+    await this.chooseCountry(profile.country);
+    await this.dateOfBirthInput.fill(profile.dateOfBirth);
+    await this.userDialog.getByRole('radio', { name: profile.status, exact: true }).check();
+    for (const skill of profile.skills) {
+      await this.userDialog.getByRole('checkbox', { name: skill, exact: true }).check();
     }
-    return this.userRows.locator(`td:nth-child(${index + 1})`);
   }
 
-  /** Locates a table row containing the supplied user name. */
-  getUserRow(name: string) {
-    return this.usersTable.getByRole('row').filter({ hasText: name });
+  /** Picks a country in the searchable country dropdown by typing and choosing the match. */
+  async chooseCountry(country: string) {
+    await this.countryInput.fill(country);
+    await this.countryOptions.getByRole('option', { name: country, exact: true }).click();
+  }
+
+  /** Locates a validation message shown under a field of the add/edit-user form. */
+  getFieldError(message: string) {
+    return this.userDialog.getByText(message, { exact: true });
+  }
+
+  /** Locates a toast (success or failure) with the given message. */
+  getToast(message: string) {
+    return this.page.getByRole('status').filter({ hasText: message });
+  }
+
+  /** Locates one of a row's action buttons; their names are e.g. "Edit Jane Smith". */
+  getRowButton(row: Locator, action: 'Edit' | 'Delete') {
+    return row.getByRole('button', { name: new RegExp(`^${action} `) });
+  }
+
+  /** Closes the add/edit-user dialog without saving. */
+  async cancelUserDialog() {
+    await this.cancelUserButton.click();
+  }
+
+  /** Deletes a row's user: clicks its delete button, then confirms in the dialog. */
+  async deleteRow(row: Locator) {
+    await this.getRowButton(row, 'Delete').click();
+    await this.confirmDeleteButton.click();
+  }
+
+  /** Resets the workspace's data: clicks Reset data, then confirms in the dialog. */
+  async resetData() {
+    await this.resetDataButton.click();
+    await this.confirmResetButton.click();
+  }
+
+  /** Ends the current session through the header's log out button. */
+  async logout() {
+    await this.logoutButton.click();
+  }
+
+  /** Locates a table row containing the supplied text, such as a user's name or email. */
+  getUserRow(text: string) {
+    return this.userRows.filter({ hasText: text });
   }
 
   /**
    * Locates a table row by its stable, server-assigned user ID.
-   * The table no longer shows IDs (its first column is a row number), so the row is matched by the
-   * `data-user-id` the app puts on the row's action buttons. A CSS selector is used because no
-   * accessible attribute carries the ID. This keeps working while the row is in edit mode.
+   * No accessible attribute carries the ID, so the row's `data-user-id` is matched with CSS.
    */
   getUserRowById(id: number) {
-    return this.userRows.filter({ has: this.page.locator(`[data-user-id="${id}"]`) });
+    return this.userRows.and(this.page.locator(`[data-user-id="${id}"]`));
   }
 
-  /** Reads the server-assigned user ID of a row that has edit and delete buttons. */
+  /** Reads the server-assigned user ID of a row. */
   async getRowUserId(row: Locator) {
-    const id = await this.getRowButton(row, 'Edit row').getAttribute('data-user-id');
+    const id = await row.getAttribute('data-user-id');
     if (id === null) {
-      throw new Error('The row has no data-user-id; protected users have no action buttons.');
+      throw new Error('The row has no data-user-id.');
     }
     return Number(id);
+  }
+
+  /** Reads the workspace (private copy of the users) this browser works on. */
+  async getWorkspace() {
+    return this.page.evaluate((key) => localStorage.getItem(key), workspaceStorageKey);
   }
 }

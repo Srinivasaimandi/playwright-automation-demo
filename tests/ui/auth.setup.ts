@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { getLoginCredentials } from '../utils/environment.ts';
 import { LoginPage } from './pages/login.page.ts';
-import { UsersPage } from './pages/users.page.ts';
+import { UsersPage, workspaceStorageKey } from './pages/users.page.ts';
 
 const authStatePath = resolve(process.cwd(), '.auth/user.json');
 
@@ -21,8 +21,13 @@ test('authenticate and save browser storage state', async ({ page }) => {
   await loginPage.login(credentials.username, credentials.password);
   await expect(page).toHaveURL(/\/usersPage\.html$/);
   await expect(usersPage.heading).toBeVisible();
-  await expect(usersPage.logoutLink).toBeVisible();
-  await expect(page.evaluate(() => localStorage.getItem('x-api-token'))).resolves.toBeTruthy();
+  await expect(usersPage.logoutButton).toBeVisible();
+  // The session is an HttpOnly cookie; the workspace name lets API fixtures reach the same data.
+  const cookies = await page.context().cookies();
+  expect(cookies.map((cookie) => cookie.name)).toContain('session');
+  await expect(
+    page.evaluate((key) => localStorage.getItem(key), workspaceStorageKey),
+  ).resolves.toBeTruthy();
 
   await mkdir(dirname(authStatePath), { recursive: true });
   await page.context().storageState({ path: authStatePath });
