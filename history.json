@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T16:08:06.348Z",
+  "updatedAt": "2026-11-29T16:11:31.801Z",
   "runs": [
     {
       "id": "github-44667173401-attempt-1",
@@ -352,6 +352,19 @@
       "skipped": 1,
       "flaky": 0,
       "passRate": 100
+    },
+    {
+      "id": "github-46282449479-attempt-1",
+      "startedAt": "2026-11-29T16:11:10.038Z",
+      "completedAt": "2026-11-29T16:11:31.801Z",
+      "environment": "local",
+      "runnerStatus": "passed",
+      "total": 88,
+      "passed": 87,
+      "failed": 0,
+      "skipped": 1,
+      "flaky": 0,
+      "passRate": 100
     }
   ],
   "tests": {
@@ -360,8 +373,8 @@
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › GET /users returns the seeded users",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -500,6 +513,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -508,16 +526,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "545954ea240d766ebafb6548a5c2991909c77c629b0fbc11b01cdd328f9f0ddc": {
       "id": "545954ea240d766ebafb6548a5c2991909c77c629b0fbc11b01cdd328f9f0ddc",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › GET /users/search filters by email",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -656,6 +674,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -664,16 +687,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "7dea3c0586d4f2d54e7cd1abf9cfd22fb9660d30cfd08a376730070cf0f78448": {
       "id": "7dea3c0586d4f2d54e7cd1abf9cfd22fb9660d30cfd08a376730070cf0f78448",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › GET /users/count returns a positive count",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -810,6 +833,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -820,16 +848,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "9ba113a56f3f715e7209b394e7da687ba6bd7473cea52f6a178cff171cdd6480": {
       "id": "9ba113a56f3f715e7209b394e7da687ba6bd7473cea52f6a178cff171cdd6480",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › GET /users/{id} returns a created user",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -966,6 +994,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -977,8 +1010,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "9bcd975a75dc3459355f8be9409565a136284772b760797bccaaa00c605436a6": {
       "id": "9bcd975a75dc3459355f8be9409565a136284772b760797bccaaa00c605436a6",
@@ -1057,8 +1090,8 @@
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › DELETE /users/{id} removes a created user",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -1195,6 +1228,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -1206,16 +1244,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "b022d3457f6629705e91ac2bc28a55412e23c3e16e2ce01820943327fb687958": {
       "id": "b022d3457f6629705e91ac2bc28a55412e23c3e16e2ce01820943327fb687958",
       "project": "chromium",
       "file": "tests/ui/e2e/users-journey.spec.ts",
       "title": "chromium › ui/e2e/users-journey.spec.ts › Users end-to-end journey › logs in, searches for a user, and logs out",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -1352,6 +1390,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -1362,16 +1405,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "da688fbb3d04212d561bff609e08095bc2db3aaa0c204b19bfc53b5a6b236cac": {
       "id": "da688fbb3d04212d561bff609e08095bc2db3aaa0c204b19bfc53b5a6b236cac",
       "project": "chromium",
       "file": "tests/ui/login.spec.ts",
       "title": "chromium › ui/login.spec.ts › Login flow › shows the login form with accessible fields and an enabled submit button",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -1508,6 +1551,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -1519,16 +1567,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "17456221e2c2811699ca823ffca454f66b04d45824f800de6fac5d06c2daae39": {
       "id": "17456221e2c2811699ca823ffca454f66b04d45824f800de6fac5d06c2daae39",
       "project": "chromium",
       "file": "tests/ui/login.spec.ts",
       "title": "chromium › ui/login.spec.ts › Login flow › requires username and password before submitting",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -1665,6 +1713,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -1676,16 +1729,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "4e1ef873ab8e9f3cdd65ab71d967520fde59081abce4d75499ce9f42b9df0d69": {
       "id": "4e1ef873ab8e9f3cdd65ab71d967520fde59081abce4d75499ce9f42b9df0d69",
       "project": "chromium",
       "file": "tests/ui/e2e/users-journey.spec.ts",
       "title": "chromium › ui/e2e/users-journey.spec.ts › Users end-to-end journey › logs in, adds a user, updates it, and deletes it",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -1822,6 +1875,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -1833,16 +1891,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "b711068d1311457d28c16f221cd580a9dc6cfa5b286884cc6fe5a706a00a8e9e": {
       "id": "b711068d1311457d28c16f221cd580a9dc6cfa5b286884cc6fe5a706a00a8e9e",
       "project": "chromium",
       "file": "tests/ui/smoke.spec.ts",
       "title": "chromium › ui/smoke.spec.ts › Application home smoke tests › loads the application home page and login form",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -1979,6 +2037,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -1989,16 +2052,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "9f5c7f901930ab36d9eccd6e39d4f77339ebd7f9b58c95a872a4fdb38497ecf3": {
       "id": "9f5c7f901930ab36d9eccd6e39d4f77339ebd7f9b58c95a872a4fdb38497ecf3",
       "project": "chromium",
       "file": "tests/ui/login.spec.ts",
       "title": "chromium › ui/login.spec.ts › Login flow › logs in with valid credentials and opens the users list",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -2135,6 +2198,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -2146,16 +2214,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "fd5377a89e56ff8bffd1714b652a8155bd1703831c4e67e9ee335b26810a44ec": {
       "id": "fd5377a89e56ff8bffd1714b652a8155bd1703831c4e67e9ee335b26810a44ec",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › shows the users table and management controls",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -2292,6 +2360,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -2303,16 +2376,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "05cab97aad557dc5b6c3ce0f9683c332f2efa76e12332b94c8b3213ef9e77148": {
       "id": "05cab97aad557dc5b6c3ce0f9683c332f2efa76e12332b94c8b3213ef9e77148",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › filters users by email without case sensitivity",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -2449,6 +2522,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -2459,18 +2537,18 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "3885c0a0d4deceb2627b8548f3c874768bebd296bf707c17ca4c54895a746801": {
       "id": "3885c0a0d4deceb2627b8548f3c874768bebd296bf707c17ca4c54895a746801",
       "project": "chromium",
       "file": "tests/ui/smoke.spec.ts",
       "title": "chromium › ui/smoke.spec.ts › Application home smoke tests › opens the Swagger documentation from the home page",
-      "totalRuns": 27,
+      "totalRuns": 28,
       "passed": 0,
       "failed": 7,
-      "skipped": 20,
+      "skipped": 21,
       "flaky": 0,
       "recent": [
         {
@@ -2607,6 +2685,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "skipped",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "skipped",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -2615,16 +2698,16 @@
       ],
       "lastStatus": "skipped",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "e7a997845b69cef92a26fd6cde47f53e5a74b944f7d963368064f26271423a76": {
       "id": "e7a997845b69cef92a26fd6cde47f53e5a74b944f7d963368064f26271423a76",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › shows an API-created user in the users list",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -2761,6 +2844,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -2772,16 +2860,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "54eaf7fafb14ce8740d95a647133e077d2d66d3f718eb24273aca0cd087006dc": {
       "id": "54eaf7fafb14ce8740d95a647133e077d2d66d3f718eb24273aca0cd087006dc",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › shows no rows for an unmatched search and restores results when cleared",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -2920,6 +3008,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -2928,16 +3021,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "aff3a3c5d93f255683abd5f11e323c14887b3d8222b5f4b49e73400ee18d75a9": {
       "id": "aff3a3c5d93f255683abd5f11e323c14887b3d8222b5f4b49e73400ee18d75a9",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › opens the add-user form and can cancel without changes",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -3074,6 +3167,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -3084,16 +3182,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "6bf17565ea5c50783bc8fed4fc6a76e469194cce78aae5d843e9ab9614cd207d": {
       "id": "6bf17565ea5c50783bc8fed4fc6a76e469194cce78aae5d843e9ab9614cd207d",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › shows validation when saving the add-user form empty",
-      "totalRuns": 27,
-      "passed": 27,
+      "totalRuns": 28,
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -3230,6 +3328,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -3241,8 +3344,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "8d265eb968a67da2b56ce7b6846b1986f95bddc28d01185692fbf9491389287a": {
       "id": "8d265eb968a67da2b56ce7b6846b1986f95bddc28d01185692fbf9491389287a",
@@ -5213,8 +5316,8 @@
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › GET /users rejects requests without an API key",
-      "totalRuns": 25,
-      "passed": 25,
+      "totalRuns": 26,
+      "passed": 26,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -5343,6 +5446,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -5351,16 +5459,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "347f8e89dacbb41057a9b3e0316ab0dc723ffd649a0f672ede9e7c27a0400648": {
       "id": "347f8e89dacbb41057a9b3e0316ab0dc723ffd649a0f672ede9e7c27a0400648",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › POST /users rejects incomplete payloads with a schema-valid error",
-      "totalRuns": 25,
-      "passed": 25,
+      "totalRuns": 26,
+      "passed": 26,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -5489,6 +5597,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -5497,16 +5610,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "0eaf2f6e9d5f90a141e9cc11144293a27c8f43bcaa40a1853ad851b5aeb8cf03": {
       "id": "0eaf2f6e9d5f90a141e9cc11144293a27c8f43bcaa40a1853ad851b5aeb8cf03",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › GET, PUT, and DELETE /users/{id} return schema-valid errors for missing users",
-      "totalRuns": 25,
-      "passed": 25,
+      "totalRuns": 26,
+      "passed": 26,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -5635,6 +5748,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -5643,16 +5761,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "94073c2893d379c25b2f456cbfa178bd47a4fa4b9e736ebaaa979f537d38e6e0": {
       "id": "94073c2893d379c25b2f456cbfa178bd47a4fa4b9e736ebaaa979f537d38e6e0",
       "project": "setup",
       "file": "tests/ui/auth.setup.ts",
       "title": "setup › ui/auth.setup.ts › authenticate and save browser storage state",
-      "totalRuns": 22,
-      "passed": 22,
+      "totalRuns": 23,
+      "passed": 23,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -5764,6 +5882,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -5772,16 +5895,16 @@
       "tags": [],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "0e1f562c10937a6dc34a978c668ddb9a6be3e1f12bd475f865bdd7c2d15437b7": {
       "id": "0e1f562c10937a6dc34a978c668ddb9a6be3e1f12bd475f865bdd7c2d15437b7",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › filters users by part of a name",
-      "totalRuns": 22,
-      "passed": 22,
+      "totalRuns": 23,
+      "passed": 23,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -5893,6 +6016,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -5903,16 +6031,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "b6dec89462998a666f7b414674ffbf8fbfe7a4ce1b7e0d9d21eb27b7beefa306": {
       "id": "b6dec89462998a666f7b414674ffbf8fbfe7a4ce1b7e0d9d21eb27b7beefa306",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › PUT /users/{id} updates only the supplied fields of a created user",
-      "totalRuns": 17,
-      "passed": 17,
+      "totalRuns": 18,
+      "passed": 18,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -6001,6 +6129,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -6010,16 +6143,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "5d64e31bc1e6019596a399876965edd00cc25f55fc73b1c21b750c765694164c": {
       "id": "5d64e31bc1e6019596a399876965edd00cc25f55fc73b1c21b750c765694164c",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › POST /login rejects invalid credentials",
-      "totalRuns": 17,
-      "passed": 17,
+      "totalRuns": 18,
+      "passed": 18,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -6108,6 +6241,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -6116,16 +6254,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "d5138cab8912d50a0953b8c588422958f12f9fa938db5e9ff7f3617a1491e272": {
       "id": "d5138cab8912d50a0953b8c588422958f12f9fa938db5e9ff7f3617a1491e272",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › GET /users rejects an unknown API key",
-      "totalRuns": 17,
-      "passed": 17,
+      "totalRuns": 18,
+      "passed": 18,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -6214,6 +6352,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -6222,16 +6365,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "e3a37bb0c49d8b15a74ec741f24882bbce6954f38de0c064c09836249d5e335d": {
       "id": "e3a37bb0c49d8b15a74ec741f24882bbce6954f38de0c064c09836249d5e335d",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › GET /users/search returns 204 No Content when nothing matches",
-      "totalRuns": 17,
-      "passed": 17,
+      "totalRuns": 18,
+      "passed": 18,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -6318,6 +6461,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -6328,16 +6476,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "a352de6f65dff3a9863fe551185209d6de9a6a11011850a20907b59a61a85a3b": {
       "id": "a352de6f65dff3a9863fe551185209d6de9a6a11011850a20907b59a61a85a3b",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › POST /users rejects a duplicate email",
-      "totalRuns": 17,
-      "passed": 17,
+      "totalRuns": 18,
+      "passed": 18,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -6426,6 +6574,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -6435,16 +6588,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "dbe73ea9fa75dfa46052dfd4763ed80697e1f04735a67090a28d3872821dda1c": {
       "id": "dbe73ea9fa75dfa46052dfd4763ed80697e1f04735a67090a28d3872821dda1c",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › POST /users rejects a duplicate username",
-      "totalRuns": 17,
-      "passed": 17,
+      "totalRuns": 18,
+      "passed": 18,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -6533,6 +6686,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -6542,16 +6700,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "e214ab2f3666e0fd67f582c99d186769c2fb6c94952d70ea95b465a30d219cdb": {
       "id": "e214ab2f3666e0fd67f582c99d186769c2fb6c94952d70ea95b465a30d219cdb",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › DELETE /users/{id} refuses to delete the protected seeded user",
-      "totalRuns": 17,
-      "passed": 17,
+      "totalRuns": 18,
+      "passed": 18,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -6640,6 +6798,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -6649,8 +6812,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "0cdcb1a48461dfe4cc471e362b4bb4ba48b61c18c1ea4f5e557e0eab3d135d47": {
       "id": "0cdcb1a48461dfe4cc471e362b4bb4ba48b61c18c1ea4f5e557e0eab3d135d47",
@@ -7093,8 +7256,8 @@
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › when the users API fails › shows an empty-state message when the API returns no users",
-      "totalRuns": 17,
-      "passed": 17,
+      "totalRuns": 18,
+      "passed": 18,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -7183,6 +7346,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -7192,16 +7360,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "2a2b4d49d94051227369b2726b79eb45f3e66a77b2175387b9f03f6e77e87d6d": {
       "id": "2a2b4d49d94051227369b2726b79eb45f3e66a77b2175387b9f03f6e77e87d6d",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › when the users API fails › keeps the add-user dialog open and shows the server rejection message",
-      "totalRuns": 17,
-      "passed": 17,
+      "totalRuns": 18,
+      "passed": 18,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -7290,6 +7458,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -7299,8 +7472,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "5c637da8f45881feaf43772c2a1f5088fa81a1e2bb26ffc4e264ecf55cec3c21": {
       "id": "5c637da8f45881feaf43772c2a1f5088fa81a1e2bb26ffc4e264ecf55cec3c21",
@@ -9484,8 +9657,8 @@
       "project": "api",
       "file": "tests/api/openapi.contract.spec.ts",
       "title": "api › api/openapi.contract.spec.ts › Users API OpenAPI contract › documents the x-api-key header the clients authenticate with",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -9564,6 +9737,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -9573,8 +9751,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "ed08bdfd3b7bcfdf5e3bdb95b1dc6fbdc9c851c72220682a3c8d3199541d4982": {
       "id": "ed08bdfd3b7bcfdf5e3bdb95b1dc6fbdc9c851c72220682a3c8d3199541d4982",
@@ -9673,8 +9851,8 @@
       "project": "api",
       "file": "tests/api/openapi.contract.spec.ts",
       "title": "api › api/openapi.contract.spec.ts › Users API OpenAPI contract › describes each documented response with the same fields as the test schema",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -9753,6 +9931,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -9762,8 +9945,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "604d7aed3441b5321110137b1824c3fb47f622b15b45225b468de1adecfe832d": {
       "id": "604d7aed3441b5321110137b1824c3fb47f622b15b45225b468de1adecfe832d",
@@ -9924,8 +10107,8 @@
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › POST /users/bulk › creates every user in the batch",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -10004,6 +10187,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -10013,16 +10201,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "c236e064a93799241c5a163db1e0fc7f60d38670275fa37bbf39b7d1e5e6d41d": {
       "id": "c236e064a93799241c5a163db1e0fc7f60d38670275fa37bbf39b7d1e5e6d41d",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › POST /users/bulk › rejects the batch and saves no one when a user is missing a field",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -10101,6 +10289,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -10110,16 +10303,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "190ef2968bd8a9e98be489b27d362be632edc7680c577420220c34261f3c3b1e": {
       "id": "190ef2968bd8a9e98be489b27d362be632edc7680c577420220c34261f3c3b1e",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › POST /users/bulk › rejects the batch when a user duplicates an existing email",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -10198,6 +10391,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -10207,16 +10405,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "85f965b515450350b8c669c7142016f5a98f80655e33968b3027ca96ebae1eba": {
       "id": "85f965b515450350b8c669c7142016f5a98f80655e33968b3027ca96ebae1eba",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › POST /users/bulk › rejects a batch that repeats the same username",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -10295,6 +10493,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -10304,16 +10507,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "616f08f17d59eda5dc549b4c15f6dc5e611a2f56edeb3f8cba8604d54ee6bb54": {
       "id": "616f08f17d59eda5dc549b4c15f6dc5e611a2f56edeb3f8cba8604d54ee6bb54",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › users returns the seeded users",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -10392,6 +10595,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -10401,16 +10609,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "3d5f1e417bc33ccb1ca4fdc39d8de26573e718bbbc25c5d68341259b4ff0f4f4": {
       "id": "3d5f1e417bc33ccb1ca4fdc39d8de26573e718bbbc25c5d68341259b4ff0f4f4",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › user returns the user with the requested id",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -10489,6 +10697,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -10498,16 +10711,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "322968619618edf7b2b01c8a9152920164473f0484f64d20003ffc7c7a0a1421": {
       "id": "322968619618edf7b2b01c8a9152920164473f0484f64d20003ffc7c7a0a1421",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › user returns null for an id that does not exist",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -10586,6 +10799,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -10595,16 +10813,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "85dddd7b47ee5b9d4f361d41e64456cabe78faf2da094195b6b6bdf42ab52cb1": {
       "id": "85dddd7b47ee5b9d4f361d41e64456cabe78faf2da094195b6b6bdf42ab52cb1",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › searchUsers filters by email without case sensitivity",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -10683,6 +10901,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -10692,16 +10915,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "cbd61a7611859e72587e6a4bb79f14fdfc3d827ce36e1fe2d3088b61db5124df": {
       "id": "cbd61a7611859e72587e6a4bb79f14fdfc3d827ce36e1fe2d3088b61db5124df",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › searchUsers returns an empty list when nothing matches",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -10780,6 +11003,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -10789,16 +11017,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "21fc07320700724cf1d3ce45c423060d7ca8a284abb58a32104e4a0f8d2207b3": {
       "id": "21fc07320700724cf1d3ce45c423060d7ca8a284abb58a32104e4a0f8d2207b3",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › userCount matches the number of users returned",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -10877,6 +11105,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -10886,16 +11119,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "088ad7aadd1485f49a7e498eae40f7cff29cd9d9b125afc3c1b6224fc8c5ebe6": {
       "id": "088ad7aadd1485f49a7e498eae40f7cff29cd9d9b125afc3c1b6224fc8c5ebe6",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › rejects a query for a field the schema does not define",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -10974,6 +11207,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -10983,16 +11221,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "33a3da3345fc1b5a3b09c3c90f4706023307856ffa10974506a317b348770e57": {
       "id": "33a3da3345fc1b5a3b09c3c90f4706023307856ffa10974506a317b348770e57",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › deleteUser returns false for an id that does not exist",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -11071,6 +11309,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -11080,16 +11323,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "a5809072f80690d679d0acfb5117e89e1f2508084e659fcf84c75270dd3e376d": {
       "id": "a5809072f80690d679d0acfb5117e89e1f2508084e659fcf84c75270dd3e376d",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › createUser adds a user that the REST API can read",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -11168,6 +11411,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -11178,16 +11426,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "c0b07ebdb4cdaa1124f22f117d9756f7900918af793502000243b0235c5e609e": {
       "id": "c0b07ebdb4cdaa1124f22f117d9756f7900918af793502000243b0235c5e609e",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › createUser rejects an email that already exists",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -11266,6 +11514,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -11276,16 +11529,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "d87ee1cdabf2c73e3980ba7b111a35207566dd2bda659f39a7eef830b4469879": {
       "id": "d87ee1cdabf2c73e3980ba7b111a35207566dd2bda659f39a7eef830b4469879",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › deleteUser removes a user and reports success",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -11364,6 +11617,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -11374,16 +11632,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "ad76c8496d937c8f68243b0fe1daddde44182b8b5ce1969d25ce891f1ddcb4a0": {
       "id": "ad76c8496d937c8f68243b0fe1daddde44182b8b5ce1969d25ce891f1ddcb4a0",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › deleteUser refuses to delete the protected seeded user",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -11460,6 +11718,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -11472,16 +11735,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "def7e6bf1e096d427c0cb52e64e9d7ecaecc8217fe9d3b9fa753ec842e75cd64": {
       "id": "def7e6bf1e096d427c0cb52e64e9d7ecaecc8217fe9d3b9fa753ec842e75cd64",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › updateUser returns null for an id that does not exist",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -11558,6 +11821,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -11569,8 +11837,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "6c4837be4143081214a9a3073e0d90637b82306845aeb4964720509609b86a46": {
       "id": "6c4837be4143081214a9a3073e0d90637b82306845aeb4964720509609b86a46",
@@ -11981,8 +12249,8 @@
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › when the users API fails › shows an empty-state message when the API returns an empty list",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -12061,6 +12329,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -12070,16 +12343,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "f20856000005159b7e163f9f341d2e3116c671a88819d2d58d51d82573272aa6": {
       "id": "f20856000005159b7e163f9f341d2e3116c671a88819d2d58d51d82573272aa6",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › lists exactly the users the API returns, except the admin account",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -12158,6 +12431,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -12167,8 +12445,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "ddaefe03ddb20d02e53100e3feadfe32b1dbdf7a735bea65d2012b0dd339a3d1": {
       "id": "ddaefe03ddb20d02e53100e3feadfe32b1dbdf7a735bea65d2012b0dd339a3d1",
@@ -12543,8 +12821,8 @@
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › removes a row once the API confirms the delete",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -12623,6 +12901,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -12632,16 +12915,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "2f6d88381881771d0d1d6904be183c526bef574e35aaaeaf9fb6af6e6b302d42": {
       "id": "2f6d88381881771d0d1d6904be183c526bef574e35aaaeaf9fb6af6e6b302d42",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › keeps a row and shows the server message when a delete is refused",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -12720,6 +13003,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -12729,8 +13017,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "0bd4a06c32341c1698ae730441bcec9ea73d4e205b8ec51a2d68ffcb51c9f120": {
       "id": "0bd4a06c32341c1698ae730441bcec9ea73d4e205b8ec51a2d68ffcb51c9f120",
@@ -12829,8 +13117,8 @@
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › reloads the users list after a data reset succeeds",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -12909,6 +13197,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -12918,16 +13211,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "0f1cfaffbae57a3d2e539292a3a0e14c5fe77eed1f8d7cbd479b71eb8c6e9fd5": {
       "id": "0f1cfaffbae57a3d2e539292a3a0e14c5fe77eed1f8d7cbd479b71eb8c6e9fd5",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › shows an error when a data reset returns a server error",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -13006,6 +13299,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -13015,16 +13313,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "e921e5afb43dbc48303c6246442df4f31d2f81aa1b22edc600f99bf780bf0e68": {
       "id": "e921e5afb43dbc48303c6246442df4f31d2f81aa1b22edc600f99bf780bf0e68",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › shows an error when a data reset fails at the network level",
-      "totalRuns": 15,
-      "passed": 15,
+      "totalRuns": 16,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -13103,6 +13401,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -13112,8 +13415,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "be46b97b5cd89434758902cd6dbb61a16d7468429da60d687dc42baf379d6759": {
       "id": "be46b97b5cd89434758902cd6dbb61a16d7468429da60d687dc42baf379d6759",
@@ -14785,8 +15088,8 @@
       "project": "api-destructive",
       "file": "tests/api/destructive/reset-data.api.spec.ts",
       "title": "api-destructive › api/destructive/reset-data.api.spec.ts › PUT /users/reset-data › restores the seeded users and removes added ones",
-      "totalRuns": 11,
-      "passed": 11,
+      "totalRuns": 12,
+      "passed": 12,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -14845,6 +15148,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -14854,16 +15162,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "668a21ca54446f646d604130500d594a90644168abb5f33af60bcd8ddeae05a6": {
       "id": "668a21ca54446f646d604130500d594a90644168abb5f33af60bcd8ddeae05a6",
       "project": "api",
       "file": "tests/api/openapi.contract.spec.ts",
       "title": "api › api/openapi.contract.spec.ts › Users API OpenAPI contract › documents POST /login as not needing an API key",
-      "totalRuns": 7,
-      "passed": 7,
+      "totalRuns": 8,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -14900,6 +15208,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -14911,16 +15224,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "8df0b770d60cb05c346f39f665304d5d16729cf9cc5374541d05c0b7135eb719": {
       "id": "8df0b770d60cb05c346f39f665304d5d16729cf9cc5374541d05c0b7135eb719",
       "project": "api",
       "file": "tests/api/users.api.spec.ts",
       "title": "api › api/users.api.spec.ts › Users API › POST /logout revokes the API key it is sent with",
-      "totalRuns": 7,
-      "passed": 7,
+      "totalRuns": 8,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -14957,6 +15270,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -14967,16 +15285,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "1c6ea0ef49195a1f09e67942f574f86b7f667df8aaef0e3a1322eb5ae8152881": {
       "id": "1c6ea0ef49195a1f09e67942f574f86b7f667df8aaef0e3a1322eb5ae8152881",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › updateUser changes only the supplied fields",
-      "totalRuns": 7,
-      "passed": 7,
+      "totalRuns": 8,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -15015,6 +15333,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "api",
@@ -15025,16 +15348,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "79b499851d800a195ac6875dec0fb64e053d7acdfa6e3ab5886e3b9a1cbb4fe1": {
       "id": "79b499851d800a195ac6875dec0fb64e053d7acdfa6e3ab5886e3b9a1cbb4fe1",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › bulkAddUsers creates every user in the batch",
-      "totalRuns": 7,
-      "passed": 7,
+      "totalRuns": 8,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -15071,6 +15394,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15083,16 +15411,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "d27262e65a34ffa58f10db760961b37ec017c48b08a53b5efbff2d1177da130e": {
       "id": "d27262e65a34ffa58f10db760961b37ec017c48b08a53b5efbff2d1177da130e",
       "project": "api",
       "file": "tests/api/users.graphql.spec.ts",
       "title": "api › api/users.graphql.spec.ts › Users GraphQL API › rejects requests without an API key",
-      "totalRuns": 7,
-      "passed": 7,
+      "totalRuns": 8,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -15129,6 +15457,11 @@
         },
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15140,8 +15473,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "12ec0f94e7aa2120b1f8489761f9027d95cc8aad9df09e8f1e0222c8e0d0ebaf": {
       "id": "12ec0f94e7aa2120b1f8489761f9027d95cc8aad9df09e8f1e0222c8e0d0ebaf",
@@ -15405,8 +15738,8 @@
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › asks for confirmation naming the user before deleting",
-      "totalRuns": 7,
-      "passed": 7,
+      "totalRuns": 8,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -15445,6 +15778,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -15454,16 +15792,16 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "8d0117d83311f854121583ee34457126116446855b62bd4e2b5f847060c3c66a": {
       "id": "8d0117d83311f854121583ee34457126116446855b62bd4e2b5f847060c3c66a",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › keeps the row and sends no request when the delete is cancelled",
-      "totalRuns": 7,
-      "passed": 7,
+      "totalRuns": 8,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
@@ -15502,6 +15840,11 @@
           "runId": "github-46282183532-attempt-1",
           "status": "passed",
           "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
+          "status": "passed",
+          "flaky": false
         }
       ],
       "category": "ui",
@@ -15511,22 +15854,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "8600d40edab9086cb41ee619a319194618c69087b0d4bd1c38157a984fb6855f": {
       "id": "8600d40edab9086cb41ee619a319194618c69087b0d4bd1c38157a984fb6855f",
       "project": "api",
       "file": "tests/api/openapi.contract.spec.ts",
       "title": "api › api/openapi.contract.spec.ts › Users API OpenAPI contract › documents every operation the API client calls",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15538,22 +15886,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "e97d59f1e5e6f4d5c1b6b7db2852128570cfa9224077ef0e1f1661e85834e78a": {
       "id": "e97d59f1e5e6f4d5c1b6b7db2852128570cfa9224077ef0e1f1661e85834e78a",
       "project": "api",
       "file": "tests/api/openapi.contract.spec.ts",
       "title": "api › api/openapi.contract.spec.ts › Users API OpenAPI contract › gives every documented JSON response of the client operations a test schema",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15565,22 +15918,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "dd119bce5d66ec09eee664e58ae3ff81e56fb819c8c5be36850c369b2068b705": {
       "id": "dd119bce5d66ec09eee664e58ae3ff81e56fb819c8c5be36850c369b2068b705",
       "project": "api",
       "file": "tests/api/openapi.contract.spec.ts",
       "title": "api › api/openapi.contract.spec.ts › Users API OpenAPI contract › documents every status the API returns",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15592,22 +15950,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "eb688165307bc265f7a3bff5ae96a6315f65dfb0df5faf7d4200e73d74955bb6": {
       "id": "eb688165307bc265f7a3bff5ae96a6315f65dfb0df5faf7d4200e73d74955bb6",
       "project": "chromium",
       "file": "tests/ui/accessibility.spec.ts",
       "title": "chromium › ui/accessibility.spec.ts › Accessibility › when signed out › login page has no detectable WCAG violations",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15618,22 +15981,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "9dfea0b00448670b15963bb37799793a6cf9a7e0d904e678756b04ffafbce19e": {
       "id": "9dfea0b00448670b15963bb37799793a6cf9a7e0d904e678756b04ffafbce19e",
       "project": "chromium",
       "file": "tests/ui/accessibility.spec.ts",
       "title": "chromium › ui/accessibility.spec.ts › Accessibility › users page has no detectable WCAG violations apart from known defects",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15644,22 +16012,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "a6024920b15dcfea019c5b69fae881bb1bc6e969f31544fe366d02f5903e14a6": {
       "id": "a6024920b15dcfea019c5b69fae881bb1bc6e969f31544fe366d02f5903e14a6",
       "project": "chromium",
       "file": "tests/ui/accessibility.spec.ts",
       "title": "chromium › ui/accessibility.spec.ts › Accessibility › add-user dialog has no detectable WCAG violations apart from known defects",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15670,22 +16043,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "d950c30b9bb7deadda20cd8407778a24d409521f07d897da0d7dd1f5b794d133": {
       "id": "d950c30b9bb7deadda20cd8407778a24d409521f07d897da0d7dd1f5b794d133",
       "project": "chromium",
       "file": "tests/ui/accessibility.spec.ts",
       "title": "chromium › ui/accessibility.spec.ts › Accessibility › known app defects › users page text has enough colour contrast",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15696,22 +16074,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "7dbadd3b53d98f5981aed7462a6f9af4415662f9562d1557354360557a670912": {
       "id": "7dbadd3b53d98f5981aed7462a6f9af4415662f9562d1557354360557a670912",
       "project": "chromium",
       "file": "tests/ui/accessibility.spec.ts",
       "title": "chromium › ui/accessibility.spec.ts › Accessibility › known app defects › add-user dialog text has enough colour contrast",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15722,22 +16105,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "1c39424c341fe7cc98903b7015db90be9272f7eb0fe1507613e75590aebb2964": {
       "id": "1c39424c341fe7cc98903b7015db90be9272f7eb0fe1507613e75590aebb2964",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › opens the edit-user form with the user existing values",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15748,22 +16136,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "726d9de18aa49145d92cc6e16952e5898afd83049024c93bab47b17585468b07": {
       "id": "726d9de18aa49145d92cc6e16952e5898afd83049024c93bab47b17585468b07",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › when signed out › sends a visitor without a session to the login page",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15774,22 +16167,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "c6749319453e60ad75b04057355143905410dc0b980c7eb16572d68f2faa3c18": {
       "id": "c6749319453e60ad75b04057355143905410dc0b980c7eb16572d68f2faa3c18",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › when the users API fails › shows a load error when the users request fails at the network level",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15801,22 +16199,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "2ed5f208432a6a0693b75f167b1e989849f3cd5b9fd1d76e6f98b59f0e37cf89": {
       "id": "2ed5f208432a6a0693b75f167b1e989849f3cd5b9fd1d76e6f98b59f0e37cf89",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › when signed out › logs out, returns to the login form, and revokes the session",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15827,22 +16230,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "69a8f9fa621a06b426f8efd3e99b325e61cc25f2ab76548dc4d80f5f5f37e507": {
       "id": "69a8f9fa621a06b426f8efd3e99b325e61cc25f2ab76548dc4d80f5f5f37e507",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › when the users API fails › shows a load error when the users API returns a server error page",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15854,22 +16262,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "6f0914490c140c16a7beae756ca2503859f9c6c72d91a241470ef6a123923d65": {
       "id": "6f0914490c140c16a7beae756ca2503859f9c6c72d91a241470ef6a123923d65",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › when the users API fails › returns to the login page with a notice when the session has expired",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15881,22 +16294,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "4d258177f7e6cc0953a632a88095b2b6c6a1bbe7a8fa5d95ba4997ac5d104537": {
       "id": "4d258177f7e6cc0953a632a88095b2b6c6a1bbe7a8fa5d95ba4997ac5d104537",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › when the users API fails › keeps the add-user dialog open with an error when saving fails at the network level",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15908,22 +16326,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "3b527891b666b436c561619e4551187948b7524ee79ccf9bf0aea01600d9dc97": {
       "id": "3b527891b666b436c561619e4551187948b7524ee79ccf9bf0aea01600d9dc97",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › shows loading placeholders and no users until a slow users response arrives",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15935,22 +16358,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "57a1929aec951b0155c79109b4c5afdc4a4ae4236eb50788c566b953c49c6772": {
       "id": "57a1929aec951b0155c79109b4c5afdc4a4ae4236eb50788c566b953c49c6772",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › disables save while an edit is in flight, then shows the saved values",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15962,22 +16390,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "240cf523b9c6048f0b54d6988b06a561f1fb749376621201e2e8fdecddf1bac9": {
       "id": "240cf523b9c6048f0b54d6988b06a561f1fb749376621201e2e8fdecddf1bac9",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › keeps the edit dialog open and shows the server message when an edit is rejected",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -15989,22 +16422,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "626dc8f8a12a5221c644b29fe4e905b6a5aeae7551eadcdbec87fe7ecaf30bf0": {
       "id": "626dc8f8a12a5221c644b29fe4e905b6a5aeae7551eadcdbec87fe7ecaf30bf0",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › does not show user IDs in the table",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -16016,22 +16454,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "7d9732ce6c01be30f0031f52e45c68f025c6a723a3b8693622f0164b426fc07d": {
       "id": "7d9732ce6c01be30f0031f52e45c68f025c6a723a3b8693622f0164b426fc07d",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › keeps the edit dialog open with an error when an edit fails at the network level",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -16043,22 +16486,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "d065b915333479379a7b7bc65130b57efd262a89e8645fbc9c96df47b6e56190": {
       "id": "d065b915333479379a7b7bc65130b57efd262a89e8645fbc9c96df47b6e56190",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › keeps a row and shows an error when a delete fails at the network level",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -16070,22 +16518,27 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     },
     "97b2535609324a5c77945a68d12dde152a8756e560d6ce670843d43af201bf29": {
       "id": "97b2535609324a5c77945a68d12dde152a8756e560d6ce670843d43af201bf29",
       "project": "chromium",
       "file": "tests/ui/users.spec.ts",
       "title": "chromium › ui/users.spec.ts › Users screen › with mocked users › keeps the data and sends no request when a data reset is cancelled",
-      "totalRuns": 1,
-      "passed": 1,
+      "totalRuns": 2,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "flaky": 0,
       "recent": [
         {
           "runId": "github-46282183532-attempt-1",
+          "status": "passed",
+          "flaky": false
+        },
+        {
+          "runId": "github-46282449479-attempt-1",
           "status": "passed",
           "flaky": false
         }
@@ -16097,8 +16550,8 @@
       ],
       "lastStatus": "passed",
       "lastFlaky": false,
-      "lastRunId": "github-46282183532-attempt-1",
-      "lastRunAt": "2026-11-29T16:08:06.348Z"
+      "lastRunId": "github-46282449479-attempt-1",
+      "lastRunAt": "2026-11-29T16:11:31.801Z"
     }
   }
 }
