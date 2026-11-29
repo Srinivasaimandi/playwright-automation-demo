@@ -44,7 +44,7 @@ export class GraphqlClient {
 
   private constructor(request: APIRequestContext, apiKey: string) {
     this.request = request;
-    // The endpoint does not check this header today; sending it keeps the client working if it starts to.
+    // The key authenticates the request and selects the workspace (copy of the users) it works on.
     this.headers = { 'x-api-key': apiKey };
   }
 
@@ -55,6 +55,16 @@ export class GraphqlClient {
    */
   static async login(request: APIRequestContext, credentials: LoginCredentials) {
     return new GraphqlClient(request, await requestApiKey(request, credentials));
+  }
+
+  /**
+   * Returns a client for an API key from an earlier login, so it shares that login's workspace
+   * with a REST client built from the same key.
+   * @param request Playwright's API request context.
+   * @param apiKey A key returned by `requestApiKey`.
+   */
+  static withApiKey(request: APIRequestContext, apiKey: string) {
+    return new GraphqlClient(request, apiKey);
   }
 
   /**

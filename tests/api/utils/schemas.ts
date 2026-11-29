@@ -1,14 +1,26 @@
 import { z } from 'zod';
 
-/** Validates the API key returned by the login endpoint. */
-export const ApiKeySchema = z.object({
+/**
+ * Validates the session returned by the login endpoint: the API key and the workspace (private copy
+ * of the users) that the key works on.
+ */
+export const ApiSessionSchema = z.object({
   apiKey: z.string().min(1),
+  workspace: z.string().min(1),
+  expiresAt: z.string().min(1),
 });
 
-/** Validates the message returned for API errors. */
+/** Validates the message returned for API errors, with an optional machine-readable code. */
 export const ApiErrorSchema = z.object({
   message: z.string().min(1),
+  code: z.string().optional(),
   error: z.string().optional(),
+});
+
+/** Validates a 400 validation error; `field` names the field at fault, when there is one. */
+export const ApiValidationErrorSchema = z.object({
+  message: z.string().min(1),
+  field: z.string().nullable().optional(),
 });
 
 /** Validates user fields consumed by tests; unmodeled response fields are stripped. */
@@ -17,6 +29,23 @@ export const ApiUserSchema = z.object({
   name: z.string().min(1),
   email: z.string().email(),
   username: z.string().min(1),
+});
+
+/**
+ * Validates a full user record as the REST API returns it, profile fields included.
+ * The password is never returned, so it is not modelled.
+ */
+export const ApiUserRecordSchema = ApiUserSchema.extend({
+  role: z.string().nullable().optional(),
+  country: z.string().nullable().optional(),
+  status: z.string().optional(),
+  skills: z.array(z.string()).optional(),
+  dateOfBirth: z.string().nullable().optional(),
+  experience: z.number().int().nonnegative().optional(),
+  bio: z.string().optional(),
+  avatar: z.string().nullable().optional(),
+  access: z.enum(['admin', 'viewer']).optional(),
+  twoFactor: z.boolean().optional(),
 });
 
 /** Validates list responses from user endpoints. */

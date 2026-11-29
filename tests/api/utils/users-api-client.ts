@@ -3,9 +3,10 @@ import type { NewUserData } from '../../data/users.ts';
 import { assertApiStatus, parseApiResponse } from './parse-response.ts';
 import type { ApiUser } from './schemas.ts';
 import {
-  ApiKeySchema,
   ApiMessageSchema,
+  ApiSessionSchema,
   ApiUserCountSchema,
+  ApiUserRecordSchema,
   ApiUserSchema,
   ApiUsersSchema,
 } from './schemas.ts';
@@ -31,15 +32,22 @@ export const usersApiOperations = [
 
 /**
  * Logs in and returns the validated API key used by the REST and GraphQL clients.
+ * Each login key works on one workspace (a private copy of the users). Without a workspace, the app
+ * creates a new one; pass the browser's workspace to work on the data a UI test sees.
  * @param request Playwright's API request context.
  * @param credentials Account credentials from the selected environment.
+ * @param workspace The workspace to sign in to, or undefined for a new one.
  */
 export async function requestApiKey(
   request: APIRequestContext,
   credentials: LoginCredentials,
+  workspace?: string,
 ): Promise<string> {
-  const response = await request.post('/api/login', { data: credentials });
-  const { apiKey } = await parseApiResponse(response, ApiKeySchema);
+  const response = await request.post('/api/login', {
+    data: credentials,
+    headers: workspace ? { 'x-workspace': workspace } : {},
+  });
+  const { apiKey } = await parseApiResponse(response, ApiSessionSchema);
   return apiKey;
 }
 
@@ -57,9 +65,23 @@ export class UsersApiClient {
    * Authenticates with the API and validates the returned API key.
    * @param request Playwright's API request context.
    * @param credentials Account credentials from the selected environment.
+   * @param workspace The workspace to sign in to, or undefined for a new one.
    */
-  static async login(request: APIRequestContext, credentials: LoginCredentials) {
-    return new UsersApiClient(request, await requestApiKey(request, credentials));
+  static async login(
+    request: APIRequestContext,
+    credentials: LoginCredentials,
+    workspace?: string,
+  ) {
+    return new UsersApiClient(request, await requestApiKey(request, credentials, workspace));
+  }
+
+  /**
+   * Returns a client for an API key from an earlier login, so it shares that login's workspace.
+   * @param request Playwright's API request context.
+   * @param apiKey A key returned by `requestApiKey`.
+   */
+  static withApiKey(request: APIRequestContext, apiKey: string) {
+    return new UsersApiClient(request, apiKey);
   }
 
   /** Revokes this client's API key; every later call with it is rejected with 401. */
@@ -109,10 +131,10 @@ export class UsersApiClient {
     return response.status();
   }
 
-  /** Creates a user and validates the API's 201 response. */
+  /** Creates a user and validates the API's 201 response, which is the full user record. */
   async createUser(data: NewUserData): Promise<ApiUser> {
     const response = await this.createUserResponse(data);
-    return parseApiResponse(response, ApiUserSchema, 201);
+    return parseApiResponse(response, ApiUserRecordSchema, 201);
   }
 
   /** Sends an authenticated create request and returns its unparsed response. */
@@ -135,8 +157,9 @@ export class UsersApiClient {
   }
 
   /**
-   * Restores the app's seeded data, deleting every user added since. This affects every test
-   * running against the same app, so only the serial `api-destructive` project may call it.
+   * Restores the seeded data in this client's workspace, deleting every user added since. Tests
+   * that share the workspace would lose their users, so only the serial `api-destructive` project
+   * may call it.
    */
   async resetData(): Promise<string> {
     const response = await this.request.put('/api/users/reset-data', { headers: this.headers });

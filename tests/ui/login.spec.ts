@@ -1,8 +1,11 @@
-import { expect, test } from './fixtures.ts';
+import { expect, signedOutState, test } from './fixtures.ts';
 import { getLoginCredentials } from '../utils/environment.ts';
 
 /** Login form, validation, and successful authentication scenarios. */
 test.describe('Login flow', { tag: '@login' }, () => {
+  // The sign-in page sends a signed-in browser straight to the users page, so start signed out.
+  test.use({ storageState: async ({ baseURL }, use) => use(signedOutState(baseURL)) });
+
   test(
     'shows the login form with accessible fields and an enabled submit button',
     {
@@ -28,6 +31,7 @@ test.describe('Login flow', { tag: '@login' }, () => {
 
       await loginPage.submitButton.click();
       await expect(loginPage.usernameInput).toBeFocused();
+      await expect(loginPage.errorMessage).toHaveText('Enter your username and password.');
 
       await loginPage.usernameInput.fill('sample-user');
       await loginPage.submitButton.click();
@@ -41,7 +45,7 @@ test.describe('Login flow', { tag: '@login' }, () => {
     {
       tag: '@auth',
     },
-    async ({ page, loginPage }) => {
+    async ({ page, loginPage, usersPage }) => {
       const credentials = getLoginCredentials();
 
       if (!credentials) {
@@ -53,8 +57,8 @@ test.describe('Login flow', { tag: '@login' }, () => {
       await loginPage.login(credentials.username, credentials.password);
 
       await expect(page).toHaveURL(/\/usersPage\.html$/);
-      await expect(page.getByRole('heading', { name: 'Users List' })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Logout' })).toBeVisible();
+      await expect(usersPage.heading).toBeVisible();
+      await expect(usersPage.logoutButton).toBeVisible();
     },
   );
 });
