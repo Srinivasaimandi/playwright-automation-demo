@@ -90,6 +90,11 @@ export const usersTestData = {
       ...mockProfile,
     },
   },
+  /** Sign-in values no account has, for failed sign-in checks. */
+  signIn: {
+    unknownUsername: 'no-such-user-998',
+    wrongPassword: 'not-the-password-998',
+  },
   newUser: {
     name: 'Test User',
     email: 'test.user@example.com',
@@ -115,6 +120,10 @@ export const usersTestData = {
     noResults: string;
   };
   mockUsers: Record<'admin' | 'alice' | 'bob', MockApiUser>;
+  signIn: {
+    unknownUsername: string;
+    wrongPassword: string;
+  };
   newUser: NewUserData;
   newUserProfile: UserFormProfile;
 };
