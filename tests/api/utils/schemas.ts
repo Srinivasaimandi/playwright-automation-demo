@@ -78,3 +78,21 @@ export const GraphqlResponseSchema = z.object({
 
 /** Public GraphQL error shape inferred from the runtime response schema. */
 export type GraphqlError = z.infer<typeof GraphqlErrorSchema>;
+
+/** Validates the answer to self-registration: the new user and the workspace they belong to. */
+export const ApiRegistrationSchema = z.object({
+  workspace: z.string().min(1),
+  user: ApiUserRecordSchema,
+});
+
+/** Validates one message in a workspace's inbox; `code` is set on sign-in code emails. */
+export const ApiMailMessageSchema = z.object({
+  id: z.string().min(1),
+  to: z.string().min(1),
+  subject: z.string().min(1),
+  code: z.string().nullable(),
+  sentAt: z.string().min(1),
+});
+
+/** Validates the inbox listing, newest message first. */
+export const ApiMailSchema = z.array(ApiMailMessageSchema);
