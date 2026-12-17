@@ -873,7 +873,7 @@ A signed-in user on the Users screen can narrow the users table by typing in the
           <table>
             <thead><tr><th>GitHub setting</th><th>Value</th></tr></thead>
             <tbody>
-              <tr><td>Secret <code>ANTHROPIC_API_KEY</code></td><td>Anthropic API key used by Claude Code.</td></tr>
+              <tr><td>Secret <code>CLAUDE_CODE_OAUTH_TOKEN</code> <em>or</em> <code>ANTHROPIC_API_KEY</code></td><td>The Claude credential; set one. The subscription token (from <code>claude setup-token</code>) uses your Claude Pro or Max plan's usage limits at no extra cost. The API key (from <a href="https://platform.claude.com">platform.claude.com</a>) is billed per use. If both are set, the subscription token is used.</td></tr>
               <tr><td>Secret <code>HEAL_APP_ID</code></td><td>ID of a GitHub App with read and write access to Contents, Pull requests, and Issues, installed on this repository.</td></tr>
               <tr><td>Secret <code>HEAL_APP_PRIVATE_KEY</code></td><td>The App's private key (the whole <code>.pem</code> file).</td></tr>
               <tr><td>Variable <code>HEAL_CLAUDE_MODEL</code> (optional)</td><td>Claude model to use; empty uses Claude Code's default.</td></tr>

@@ -98,11 +98,15 @@ jobs:
         if: env.PENDING_PR_URL == ''
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           HEAL_APP_ID: ${{ secrets.HEAL_APP_ID }}
           HEAL_APP_PRIVATE_KEY: ${{ secrets.HEAL_APP_PRIVATE_KEY }}
         run: |
           missing=()
-          [ -n "$ANTHROPIC_API_KEY" ] || missing+=(ANTHROPIC_API_KEY)
+          # Claude Code authenticates with either a Claude subscription token or an Anthropic API key.
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] && [ -z "$ANTHROPIC_API_KEY" ]; then
+            missing+=("CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY")
+          fi
           [ -n "$LOGIN_USERNAME" ] || missing+=(TEST_LOGIN_USERNAME)
           [ -n "$LOGIN_PASSWORD" ] || missing+=(TEST_LOGIN_PASSWORD)
           if [ "$DRY_RUN" != "true" ]; then
@@ -241,10 +245,19 @@ jobs:
         timeout-minutes: 45
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Empty CI makes Playwright reuse the running app instead of starting another on the same port.
           CI: ''
           SKIP_APP_UPDATE: '1'
         run: |
+          # Use exactly one credential: the subscription token when it is set, otherwise the API key.
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            unset ANTHROPIC_API_KEY
+            echo "Claude Code authenticates with the Claude subscription token."
+          else
+            unset CLAUDE_CODE_OAUTH_TOKEN
+            echo "Claude Code authenticates with the Anthropic API key."
+          fi
           model_args=()
           if [ -n "$HEAL_CLAUDE_MODEL" ]; then model_args=(--model "$HEAL_CLAUDE_MODEL"); fi
           allowed=(

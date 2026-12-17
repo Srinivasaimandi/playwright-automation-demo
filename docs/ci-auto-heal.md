@@ -58,10 +58,20 @@ workflow run on the auto-heal pull request.
 
 | Secret | Value |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | Anthropic API key used by Claude Code, e.g. `dummy_api_key` until you add the real one |
+| `CLAUDE_CODE_OAUTH_TOKEN` **or** `ANTHROPIC_API_KEY` | The Claude credential (see below), e.g. `dummy_api_key` until you add the real one |
 | `HEAL_APP_ID` | The GitHub App's ID, e.g. `dummy_app_id` |
 | `HEAL_APP_PRIVATE_KEY` | The whole contents of the `.pem` file, including the `BEGIN`/`END` lines |
 | `TEST_LOGIN_USERNAME`, `TEST_LOGIN_PASSWORD` | Already used by the Playwright workflow |
+
+**Claude credential: set one of the two.**
+
+- `CLAUDE_CODE_OAUTH_TOKEN` runs Claude Code on your Claude subscription (Pro or Max) at no extra cost; heal runs
+  count against your plan's usage limits, shared with your own Claude Code use. Create it on your machine with
+  `claude setup-token`, sign in when the browser opens, and save the printed `sk-ant-oat…` token as the secret.
+- `ANTHROPIC_API_KEY` is a pay-as-you-go key from the Claude Developer Platform (https://platform.claude.com,
+  **Settings → API Keys**); the account needs credits. Set a spend limit under **Settings → Limits**.
+
+If both are set, the subscription token is used and the API key is ignored.
 
 The workflow stops at **Check required secrets** with the list of missing names if any is empty. With placeholder
 values it gets further and fails at the step that uses them (Claude Code or the app token).
@@ -85,7 +95,7 @@ auto-heal against that run.
 ## Limits and costs
 
 - One auto-heal at a time (`concurrency`), and none while an `auto-heal` pull request is open.
-- Each heal uses Anthropic API tokens; the healer step is capped at 45 minutes and 150 turns, the job at 90 minutes.
+- Each heal uses Claude usage (subscription limits or API credits); the healer step is capped at 45 minutes and 150 turns, the job at 90 minutes.
 - The pull request is based on the failed commit; if `main` moved since, resolve conflicts as usual.
 - Pull-request and fork runs never trigger auto-heal.
 - Review every auto-heal pull request like any other change: the checks catch weakened tests, not a wrong reading

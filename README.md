@@ -276,8 +276,9 @@ weekly npm and GitHub Actions updates.
 When the Playwright workflow fails on `main`, `.github/workflows/heal-on-failure.yml` re-runs the failing tests and
 has Claude Code fix test defects with the `playwright-test-healer` agent. Fixes that pass independent checks (only
 `tests/` changed, no weakened assertions, lint/typecheck/format, full suite) are opened as a pull request by a GitHub
-App; failures it cannot fix get a detailed issue labelled `auto-heal`. It needs the `ANTHROPIC_API_KEY`,
-`HEAL_APP_ID` and `HEAL_APP_PRIVATE_KEY` secrets. See [docs/ci-auto-heal.md](docs/ci-auto-heal.md) for setup and
+App; failures it cannot fix get a detailed issue labelled `auto-heal`. It needs a Claude credential
+(`CLAUDE_CODE_OAUTH_TOKEN` for a Claude subscription, or `ANTHROPIC_API_KEY`) and the `HEAL_APP_ID` and
+`HEAL_APP_PRIVATE_KEY` secrets. See [docs/ci-auto-heal.md](docs/ci-auto-heal.md) for setup and
 how to try it with a dry run.
 
 ## Playwright MCP in VS Code
