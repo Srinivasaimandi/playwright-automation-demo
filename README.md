@@ -2,7 +2,7 @@
 
 TypeScript end-to-end testing with Playwright Test, plus a workspace Playwright MCP server for VS Code.
 
-See the [framework developer guide](./docs/index.html) for the architecture, fixtures, API validation, environment safety rules, the requirement-to-test orchestrator, and file-by-file reference. Test conventions are in [`docs/test-writing-standards.md`](./docs/test-writing-standards.md).
+See the [framework developer guide](./docs/index.html) for the architecture, fixtures, API validation, environment safety rules, the requirement-to-test orchestrator, CI auto-heal, and file-by-file reference. Test conventions are in [`docs/test-writing-standards.md`](./docs/test-writing-standards.md).
 
 ## What it covers
 
@@ -12,7 +12,8 @@ See the [framework developer guide](./docs/index.html) for the architecture, fix
 - **API**: REST CRUD and bulk endpoints, the GraphQL API, and the published OpenAPI contract, with Zod validation of
   every response.
 - **Tooling**: per-environment config, safe disposable test data, a cumulative pass-rate history report, GitHub
-  Actions CI, and a Claude Code orchestrator that writes tests from requirements.
+  Actions CI, a Claude Code orchestrator that writes tests from requirements, and a CI auto-heal workflow that fixes
+  failing tests on `main` and opens a pull request, or files an issue for what it cannot fix.
 
 ### Smoke, accessibility and failure-state tests
 
@@ -182,6 +183,7 @@ report pages from the saved history, and `npm run test:report` to open Playwrigh
 ├── env/                      # .env.<environment>.example templates
 ├── requirement/              # Requirements read by the requirement-to-test orchestrator
 ├── scripts/                  # App updater, cumulative history reporter and report renderer
+│   └── heal/                 # CI auto-heal: failure extraction, change guard, report, issues
 ├── tests/
 │   ├── api/                  # REST, GraphQL and OpenAPI specs, fixtures, clients and Zod schemas
 │   │   └── destructive/      # Data-reset specs, run last
@@ -192,7 +194,7 @@ report pages from the saved history, and `npm run test:report` to open Playwrigh
 │   │   └── pages/            # Page objects
 │   └── utils/                # Credential lookup and data-safety guards
 ├── .claude/                  # Orchestrator skill and writer/healer agents
-├── .github/                  # CI workflow and Dependabot config
+├── .github/                  # CI and auto-heal workflows, healer prompt, Dependabot config
 ├── .mcp.json                 # Playwright MCP server
 └── playwright.config.ts      # Environments, projects, reporters, web server
 ```
@@ -269,6 +271,16 @@ checks and the history unit tests, then runs `npm run test:local`, which starts 
 Chromium (`playwright install --with-deps chromium`), caches browsers between runs, and sets short apt timeouts so a
 slow mirror fails fast instead of stalling the job. Configure the `TEST_LOGIN_USERNAME` and `TEST_LOGIN_PASSWORD` secrets for the seeded test account. CI restores and updates `history.json` on the dedicated `test-history` branch and uploads the cumulative HTML report as a run artifact. The first non-PR run creates the branch. Ensure repository Actions settings allow the workflow's `contents: write` permission; pull-request runs report history but do not write to the branch. Dependabot (`.github/dependabot.yml`) proposes
 weekly npm and GitHub Actions updates.
+
+### Auto-heal on failure
+
+When the Playwright workflow fails on `main`, `.github/workflows/heal-on-failure.yml` re-runs the failing tests and
+has Claude Code fix test defects with the `playwright-test-healer` agent. Fixes that pass independent checks (only
+`tests/` changed, no weakened assertions, lint/typecheck/format, full suite) are opened as a pull request by a GitHub
+App; failures it cannot fix get a detailed issue labelled `auto-heal`. It needs a Claude credential
+(`CLAUDE_CODE_OAUTH_TOKEN` for a Claude subscription, or `ANTHROPIC_API_KEY`) and the `HEAL_APP_ID` and
+`HEAL_APP_PRIVATE_KEY` secrets. See [docs/ci-auto-heal.md](docs/ci-auto-heal.md) for setup and
+how to try it with a dry run.
 
 ## Playwright MCP in VS Code
 
