@@ -1,0 +1,400 @@
+name: Auto-heal Playwright failures
+
+# Runs after the Playwright workflow fails on main. Re-runs the failing tests, lets Claude Code heal test defects
+# with the playwright-test-healer agent, checks the changes independently, then opens a pull request with the
+# verified fixes and an issue (one per test, de-duplicated) for every failure it could not fix.
+# See docs/ci-auto-heal.md.
+
+on:
+  workflow_run:
+    workflows: [Playwright]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: ID of a failed Playwright workflow run (the number in its URL)
+        required: true
+      dry_run:
+        description: Heal and report in the job summary only; push nothing, open no pull request or issue
+        type: boolean
+        default: true
+
+# The default token only reads. Writes (branch, pull request, issues) use the GitHub App token, so the pull
+# request triggers the Playwright workflow, which a GITHUB_TOKEN-created pull request would not.
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: auto-heal-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  heal:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'failure' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+      HEAL_LABEL: auto-heal
+      TEST_ENV: local
+      BASE_URL: http://127.0.0.1:9899
+      LOGIN_USERNAME: ${{ secrets.TEST_LOGIN_USERNAME }}
+      LOGIN_PASSWORD: ${{ secrets.TEST_LOGIN_PASSWORD }}
+      # Pinned so a new MCP release cannot change the healer's tools unannounced; Dependabot does not see it.
+      PLAYWRIGHT_MCP_VERSION: 0.0.87
+      CLAUDE_CODE_VERSION: latest
+      # Optional repository variable to choose the Claude model; empty uses Claude Code's default.
+      HEAL_CLAUDE_MODEL: ${{ vars.HEAL_CLAUDE_MODEL }}
+    steps:
+      - name: Inspect the failed run
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          work="$RUNNER_TEMP/heal"
+          mkdir -p "$work"
+          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --json url,headSha,headBranch,event,conclusion,workflowName,jobs > "$work/run.json"
+          workflow=$(jq -r .workflowName "$work/run.json")
+          conclusion=$(jq -r .conclusion "$work/run.json")
+          branch=$(jq -r .headBranch "$work/run.json")
+          if [ "$workflow" != "Playwright" ]; then
+            echo "::error::Run $RUN_ID belongs to \"$workflow\", not the Playwright workflow."
+            exit 1
+          fi
+          if [ "$conclusion" != "failure" ]; then
+            echo "::error::Run $RUN_ID concluded \"$conclusion\"; there is nothing to heal."
+            exit 1
+          fi
+          if [ "$branch" != "main" ] && [ "$DRY_RUN" != "true" ]; then
+            echo "::error::Run $RUN_ID is on \"$branch\". Auto-heal publishes only for main; use a dry run for other branches."
+            exit 1
+          fi
+          echo "head_sha=$(jq -r .headSha "$work/run.json")" >> "$GITHUB_OUTPUT"
+
+          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed 2>/dev/null \
+            | tail -n 300 > "$work/failed-log.txt" || true
+
+          pending=$(gh pr list --repo "$GITHUB_REPOSITORY" --label "$HEAL_LABEL" --state open \
+            --json url --jq '.[0].url // empty' 2>/dev/null || true)
+          echo "PENDING_PR_URL=$pending" >> "$GITHUB_ENV"
+          if [ -n "$pending" ]; then
+            echo "::notice::An auto-heal pull request is already open ($pending); skipping healing."
+          fi
+
+      - name: Check required secrets
+        if: env.PENDING_PR_URL == ''
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          HEAL_APP_ID: ${{ secrets.HEAL_APP_ID }}
+          HEAL_APP_PRIVATE_KEY: ${{ secrets.HEAL_APP_PRIVATE_KEY }}
+        run: |
+          missing=()
+          [ -n "$ANTHROPIC_API_KEY" ] || missing+=(ANTHROPIC_API_KEY)
+          [ -n "$LOGIN_USERNAME" ] || missing+=(TEST_LOGIN_USERNAME)
+          [ -n "$LOGIN_PASSWORD" ] || missing+=(TEST_LOGIN_PASSWORD)
+          if [ "$DRY_RUN" != "true" ]; then
+            [ -n "$HEAL_APP_ID" ] || missing+=(HEAL_APP_ID)
+            [ -n "$HEAL_APP_PRIVATE_KEY" ] || missing+=(HEAL_APP_PRIVATE_KEY)
+          fi
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing repository secrets: ${missing[*]}. See docs/ci-auto-heal.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        id: checkout
+        with:
+          ref: ${{ steps.run.outputs.head_sha }}
+          submodules: recursive
+          # Keep tokens out of .git/config while the healer runs; the push step sets its own credentials.
+          persist-credentials: false
+
+      - name: Prepare the work folder and update the app
+        run: |
+          mkdir -p heal-work
+          cp -R "$RUNNER_TEMP/heal/." heal-work/
+          git submodule update --remote --init app
+          echo "APP_SHA=$(git -C app rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "Testing app commit: $(git -C app rev-parse HEAD)"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: env.PENDING_PR_URL == ''
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            app/package-lock.json
+
+      - name: Install dependencies
+        if: env.PENDING_PR_URL == ''
+        run: |
+          npm ci
+          npm ci --prefix app
+
+      - name: Configure apt to fail fast on slow mirrors
+        if: env.PENDING_PR_URL == ''
+        run: |
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' \
+            | sudo tee /etc/apt/apt.conf.d/99ci-timeouts
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        if: env.PENDING_PR_URL == ''
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browsers
+        if: env.PENDING_PR_URL == '' && steps.pw-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 10
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright system dependencies
+        if: env.PENDING_PR_URL == '' && steps.pw-cache.outputs.cache-hit == 'true'
+        timeout-minutes: 10
+        run: npx playwright install-deps chromium
+
+      - name: Collect the failed run's results
+        id: original
+        if: env.PENDING_PR_URL == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name playwright-results --dir heal-work/original \
+            || echo "::warning::The failed run has no playwright-results artifact; the tests probably did not run."
+          node scripts/heal/extract-failures.mjs \
+            --results heal-work/original/test-results/results.json \
+            --artifact-root heal-work/original \
+            --out heal-work/original-failures.json
+
+      - name: Re-run the failing tests
+        id: reproduce
+        if: steps.original.outputs.count != '' && steps.original.outputs.count != '0'
+        run: |
+          mapfile -t locations < <(jq -r '.locations[]' heal-work/original-failures.json)
+          echo "Re-running: ${locations[*]}"
+          npx playwright test "${locations[@]}" --retries=2 || true
+          mkdir -p heal-work/reproduce
+          cp -R test-results heal-work/reproduce/ 2>/dev/null || true
+          node scripts/heal/extract-failures.mjs \
+            --results heal-work/reproduce/test-results/results.json \
+            --artifact-root heal-work/reproduce \
+            --out heal-work/reproduce-failures.json
+
+      - name: Install Claude Code and the Playwright MCP server
+        id: tools
+        if: steps.reproduce.outputs.count != '' && steps.reproduce.outputs.count != '0'
+        run: |
+          mcp_dir="$RUNNER_TEMP/playwright-mcp"
+          npm install --no-save --no-audit --no-fund --prefix "$mcp_dir" "@playwright/mcp@${PLAYWRIGHT_MCP_VERSION}"
+          # The MCP server drives Google Chrome (preinstalled on GitHub's Ubuntu runners); install it only if missing.
+          command -v google-chrome >/dev/null || node "$mcp_dir/node_modules/playwright/cli.js" install --with-deps chrome
+          jq -n --arg cli "$mcp_dir/node_modules/@playwright/mcp/cli.js" '{
+            mcpServers: {
+              playwright: {
+                type: "stdio",
+                command: "node",
+                args: [$cli, "--headless", "--isolated"]
+              }
+            }
+          }' > heal-work/mcp.json
+          npm install --global --no-audit --no-fund "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          claude --version
+
+      - name: Start the app for the healer
+        id: app
+        if: steps.tools.outcome == 'success'
+        run: |
+          # A new process group, so the whole app can be stopped later.
+          setsid npm --prefix app start > heal-work/app.log 2>&1 &
+          echo $! > heal-work/app.pid
+          for _ in $(seq 1 60); do
+            if curl -fsS -o /dev/null "$BASE_URL"; then
+              echo "App is up at $BASE_URL"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::The app did not start."
+          cat heal-work/app.log
+          exit 1
+
+      - name: Heal the failing tests with Claude Code
+        id: claude
+        if: steps.app.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 45
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Empty CI makes Playwright reuse the running app instead of starting another on the same port.
+          CI: ''
+          SKIP_APP_UPDATE: '1'
+        run: |
+          model_args=()
+          if [ -n "$HEAL_CLAUDE_MODEL" ]; then model_args=(--model "$HEAL_CLAUDE_MODEL"); fi
+          allowed=(
+            Read Edit Write Glob Grep TodoWrite Task Agent
+            "Bash(npx playwright test:*)"
+            "Bash(npx prettier:*)"
+            "Bash(npx eslint:*)"
+            "Bash(npx tsc:*)"
+            "Bash(npm run lint)"
+            "Bash(npm run typecheck)"
+            "Bash(npm run format:check)"
+            "Bash(git diff:*)"
+            "Bash(git status:*)"
+            "Bash(ls:*)"
+            mcp__playwright
+          )
+          disallowed=(
+            WebFetch WebSearch
+            "Bash(git push:*)" "Bash(git commit:*)" "Bash(git checkout:*)" "Bash(git reset:*)"
+            "Bash(gh:*)" "Bash(curl:*)" "Bash(npm install:*)"
+          )
+          claude -p "$(cat .github/heal/heal-prompt.md)" \
+            "${model_args[@]}" \
+            --mcp-config heal-work/mcp.json --strict-mcp-config \
+            --permission-mode acceptEdits \
+            --allowedTools "$(IFS=,; echo "${allowed[*]}")" \
+            --disallowedTools "$(IFS=,; echo "${disallowed[*]}")" \
+            --max-turns 150 \
+            --output-format text 2>&1 | tee heal-work/claude.log
+          if [ ! -s heal-work/heal-report.json ]; then
+            echo "::warning::The healer did not write heal-work/heal-report.json."
+            exit 1
+          fi
+
+      - name: Stop the app
+        if: always() && steps.app.outcome != 'skipped'
+        run: |
+          if [ -f heal-work/app.pid ]; then kill -- -"$(cat heal-work/app.pid)" 2>/dev/null || true; fi
+          sleep 2
+          fuser -k 9899/tcp 2>/dev/null || true
+
+      - name: Check the healer's changes
+        id: guard
+        if: always() && steps.claude.outcome != 'skipped'
+        continue-on-error: true
+        run: node scripts/heal/check-heal-diff.mjs --out heal-work/guard.json
+
+      - name: Lint
+        id: lint
+        if: always() && steps.guard.outcome == 'success' && steps.guard.outputs.changed == 'true'
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Typecheck
+        id: typecheck
+        if: always() && steps.guard.outcome == 'success' && steps.guard.outputs.changed == 'true'
+        continue-on-error: true
+        run: npm run typecheck
+
+      - name: Check formatting
+        id: format
+        if: always() && steps.guard.outcome == 'success' && steps.guard.outputs.changed == 'true'
+        continue-on-error: true
+        run: npm run format:check
+
+      - name: Run the full suite with the fixes
+        id: verify
+        if: >-
+          always() && steps.guard.outcome == 'success' && steps.guard.outputs.changed == 'true' &&
+          steps.lint.outcome == 'success' && steps.typecheck.outcome == 'success' &&
+          steps.format.outcome == 'success'
+        run: |
+          npx playwright test || true
+          mkdir -p heal-work/verify
+          cp -R test-results heal-work/verify/ 2>/dev/null || true
+          node scripts/heal/extract-failures.mjs \
+            --results heal-work/verify/test-results/results.json \
+            --artifact-root heal-work/verify \
+            --out heal-work/verify-failures.json
+
+      - name: Build the report
+        id: report
+        if: always() && steps.checkout.outcome == 'success'
+        env:
+          HEAL_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CLAUDE_OUTCOME: ${{ steps.claude.outcome }}
+          LINT_OUTCOME: ${{ steps.lint.outcome }}
+          TYPECHECK_OUTCOME: ${{ steps.typecheck.outcome }}
+          FORMAT_OUTCOME: ${{ steps.format.outcome }}
+        run: |
+          node scripts/heal/build-report.mjs --work heal-work
+          cat heal-work/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the auto-heal work folder
+        if: always() && steps.checkout.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: auto-heal
+          path: |
+            heal-work/
+            !heal-work/original/
+            !heal-work/mcp.json
+          if-no-files-found: ignore
+
+      - name: Create a GitHub App token
+        id: app-token
+        if: >-
+          always() && env.DRY_RUN != 'true' &&
+          (steps.report.outputs.open_pr == 'true' || steps.report.outputs.has_issues == 'true')
+        # Created only now: the token is valid for one hour and healing can take most of that.
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.HEAL_APP_ID }}
+          private-key: ${{ secrets.HEAL_APP_PRIVATE_KEY }}
+
+      - name: Ensure the auto-heal label exists
+        if: always() && steps.app-token.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          gh label create "$HEAL_LABEL" --repo "$GITHUB_REPOSITORY" --color D93F0B \
+            --description "Opened by the auto-heal workflow" --force
+
+      - name: Push the fixes and open a pull request
+        if: always() && steps.app-token.outcome == 'success' && steps.report.outputs.open_pr == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          branch="auto-heal/run-${RUN_ID}"
+          bot="${APP_SLUG}[bot]"
+          bot_id=$(gh api "/users/${bot}" --jq .id)
+          git config user.name "$bot"
+          git config user.email "${bot_id}+${bot}@users.noreply.github.com"
+          git switch --create "$branch"
+          git add -- tests
+          git commit --file heal-work/commit-message.txt
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push origin "$branch"
+          url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+            --title "test: auto-heal failing Playwright tests (run ${RUN_ID})" \
+            --body-file heal-work/pr-body.md --label "$HEAL_LABEL")
+          echo "Opened $url"
+          printf '\n### Pull request\n\n- %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update issues for what was not healed
+        if: always() && steps.app-token.outcome == 'success' && steps.report.outputs.has_issues == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          node scripts/heal/publish-issues.mjs --work heal-work
+          printf '\n### Issues\n\n' >> "$GITHUB_STEP_SUMMARY"
+          cat heal-work/issue-links.md >> "$GITHUB_STEP_SUMMARY"

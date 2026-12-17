@@ -212,6 +212,7 @@
           <a href="#adding-tests">Adding tests</a>
           <a href="#orchestrator">Requirement-to-test orchestrator</a>
           <a href="#ci">CI</a>
+          <a href="#auto-heal">Auto-heal in CI</a>
         </nav>
       </aside>
 
@@ -232,6 +233,7 @@
             <span class="badge">Zod API validation</span>
             <span class="badge">axe-core accessibility</span>
             <span class="badge">Claude Code orchestrator</span>
+            <span class="badge">CI auto-heal</span>
           </div>
         </header>
 
@@ -615,6 +617,9 @@ SKIP_APP_UPDATE=1 npm run test:local</code></pre>
             <li><a href="../.mcp.json"><code>.mcp.json</code></a> — Playwright MCP server used by Copilot in VS Code and by the orchestrator's agents.</li>
             <li><a href="../tsconfig.json"><code>tsconfig.json</code></a> — strict TypeScript configuration for specs, fixtures, and configuration.</li>
             <li><a href="../.github/workflows/playwright.yml"><code>.github/workflows/playwright.yml</code></a> — GitHub Actions validation and test artifacts.</li>
+            <li><a href="../.github/workflows/heal-on-failure.yml"><code>.github/workflows/heal-on-failure.yml</code></a> and <a href="../.github/heal/heal-prompt.md"><code>.github/heal/heal-prompt.md</code></a> — the <a href="#auto-heal">auto-heal</a> workflow and Claude Code's instructions for it.</li>
+            <li><a href="../scripts/heal/"><code>scripts/heal/</code></a> — auto-heal helpers: failure extraction, change guard, report builder, and issue publisher.</li>
+            <li><a href="ci-auto-heal.md"><code>docs/ci-auto-heal.md</code></a> — auto-heal setup: GitHub App, secrets, and dry runs.</li>
             <li><a href="../env/.env.example"><code>env/.env.example</code></a>, <a href="../env/.env.test.example"><code>env/.env.test.example</code></a>, <a href="../env/.env.dev.example"><code>env/.env.dev.example</code></a>, and <a href="../env/.env.staging.example"><code>env/.env.staging.example</code></a> — environment templates.</li>
           </ul>
         </section>
@@ -813,6 +818,84 @@ A signed-in user on the Users screen can narrow the users table by typing in the
             it updates the dedicated <code>test-history</code> branch; workflow permissions grant the required
             <code>contents: write</code> access. Runs are serialized to prevent concurrent history updates.
           </p>
+        </section>
+
+        <section id="auto-heal">
+          <h2>Auto-heal in CI</h2>
+          <p>
+            When the Playwright workflow fails on <code>main</code>, a second workflow
+            (<a href="../.github/workflows/heal-on-failure.yml"><code>heal-on-failure.yml</code></a>) re-runs the failing
+            tests and lets Claude Code fix the ones that fail because of test defects. Fixes that pass independent checks
+            are pushed by a GitHub App and opened as a pull request; every failure it cannot fix gets a detailed issue
+            labelled <code>auto-heal</code>. It never merges anything and never changes the app under test. It is
+            separate from the <a href="#orchestrator">requirement-to-test orchestrator</a> but reuses its healer agent.
+          </p>
+
+          <h3>How a run works</h3>
+          <ol class="flow">
+            <li><strong>Inspect.</strong><br>Reads the failed run (commit, failed steps, log tail). Stops if an <code>auto-heal</code> pull request is still open.</li>
+            <li><strong>Collect.</strong><br>Downloads the run's <code>playwright-results</code> artifact and lists the failing tests from <code>results.json</code>.</li>
+            <li><strong>Reproduce.</strong><br>Re-runs only those tests with 2 retries against the latest app. Tests that pass now are reported, not healed.</li>
+            <li><strong>Heal.</strong><br>Claude Code runs headless and hands each spec to the <code>playwright-test-healer</code> agent, which explores the app with a headless MCP browser. Up to three attempts per test.</li>
+            <li><strong>Check.</strong><br>Scripts, not Claude, check the diff, run lint, typecheck, and format checks, and run the full suite.</li>
+            <li><strong>Publish.</strong><br>Verified fixes become a pull request from <code>auto-heal/run-&lt;id&gt;</code>; unhealed failures become issues. The job summary always has the full report.</li>
+          </ol>
+
+          <h3>Outcomes</h3>
+          <table>
+            <thead><tr><th>Situation</th><th>What you get</th></tr></thead>
+            <tbody>
+              <tr><td>All failing tests healed and verified</td><td>A pull request with the root cause and change for each test.</td></tr>
+              <tr><td>Some healed</td><td>A pull request for the healed tests, and an issue for each of the rest.</td></tr>
+              <tr><td>App defect or environment problem</td><td>No code change; an issue with the classification, root cause, expected and actual behaviour, a suggested app fix, and the error.</td></tr>
+              <tr><td>Checks reject the healer's changes</td><td>All changes discarded; issues give the reason (for example, a weakened assertion or a test that broke elsewhere).</td></tr>
+              <tr><td>Failures do not reproduce</td><td>Listed in the job summary as possibly flaky; nothing published.</td></tr>
+              <tr><td>The run failed outside the tests</td><td>One issue with the failed steps and the end of their log.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Issues are de-duplicated: a test that keeps failing gets a comment on its open issue instead of a new issue.
+            Every run uploads an <code>auto-heal</code> artifact with the failure lists, the healer's report and log,
+            re-run results, screenshots, and page snapshots.
+          </p>
+
+          <div class="notice">
+            <strong>Claude's changes are checked, not trusted.</strong> Claude may only edit files and run Playwright,
+            Prettier, ESLint, and <code>tsc</code>; it cannot commit, push, call <code>gh</code>, or reach the network.
+            Before anything is pushed, <a href="../scripts/heal/check-heal-diff.mjs"><code>check-heal-diff.mjs</code></a>
+            rejects changes outside <code>tests/</code>, edits in <code>app/</code>, added <code>skip</code>,
+            <code>fixme</code>, <code>fail</code>, or <code>only</code>, <code>waitForTimeout</code>,
+            <code>force: true</code>, wider timeouts, and specs that lose <code>expect()</code> assertions. The full
+            suite must also pass with no new failures.
+          </div>
+
+          <h3>Setup</h3>
+          <table>
+            <thead><tr><th>GitHub setting</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>Secret <code>ANTHROPIC_API_KEY</code></td><td>Anthropic API key used by Claude Code.</td></tr>
+              <tr><td>Secret <code>HEAL_APP_ID</code></td><td>ID of a GitHub App with read and write access to Contents, Pull requests, and Issues, installed on this repository.</td></tr>
+              <tr><td>Secret <code>HEAL_APP_PRIVATE_KEY</code></td><td>The App's private key (the whole <code>.pem</code> file).</td></tr>
+              <tr><td>Variable <code>HEAL_CLAUDE_MODEL</code> (optional)</td><td>Claude model to use; empty uses Claude Code's default.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            A GitHub App token, rather than <code>GITHUB_TOKEN</code>, is what makes the Playwright workflow run on the
+            auto-heal pull request. To try it, run <strong>Auto-heal Playwright failures</strong> manually with the ID
+            of a failed Playwright run; <strong>dry run</strong> is on by default and only writes the job summary and
+            artifact. Step-by-step setup is in <a href="ci-auto-heal.md"><code>docs/ci-auto-heal.md</code></a>.
+          </p>
+          <table>
+            <thead><tr><th>File</th><th>Responsibility</th></tr></thead>
+            <tbody>
+              <tr><td><a href="../.github/workflows/heal-on-failure.yml"><code>.github/workflows/heal-on-failure.yml</code></a></td><td>The workflow: trigger, reproduce, heal, check, and publish.</td></tr>
+              <tr><td><a href="../.github/heal/heal-prompt.md"><code>.github/heal/heal-prompt.md</code></a></td><td>Claude Code's instructions, rules, and report format.</td></tr>
+              <tr><td><a href="../scripts/heal/extract-failures.mjs"><code>scripts/heal/extract-failures.mjs</code></a></td><td>Lists failing and flaky tests from a Playwright JSON report.</td></tr>
+              <tr><td><a href="../scripts/heal/check-heal-diff.mjs"><code>scripts/heal/check-heal-diff.mjs</code></a></td><td>Rejects changes that touch more than <code>tests/</code> or weaken tests.</td></tr>
+              <tr><td><a href="../scripts/heal/build-report.mjs"><code>scripts/heal/build-report.mjs</code></a></td><td>Decides the outcome and writes the job summary, pull request, and issue texts.</td></tr>
+              <tr><td><a href="../scripts/heal/publish-issues.mjs"><code>scripts/heal/publish-issues.mjs</code></a></td><td>Opens or comments on <code>auto-heal</code> issues.</td></tr>
+            </tbody>
+          </table>
         </section>
 
         <footer>
