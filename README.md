@@ -2,7 +2,7 @@
 
 TypeScript end-to-end testing with Playwright Test, plus a workspace Playwright MCP server for VS Code.
 
-See the [framework developer guide](./docs/index.html) for the architecture, fixtures, API validation, environment safety rules, the requirement-to-test orchestrator, and file-by-file reference. Test conventions are in [`docs/test-writing-standards.md`](./docs/test-writing-standards.md).
+See the [framework developer guide](./docs/index.html) for the architecture, fixtures, API validation, environment safety rules, the requirement-to-test orchestrator, CI auto-heal, and file-by-file reference. Test conventions are in [`docs/test-writing-standards.md`](./docs/test-writing-standards.md).
 
 ## What it covers
 
@@ -12,7 +12,8 @@ See the [framework developer guide](./docs/index.html) for the architecture, fix
 - **API**: REST CRUD and bulk endpoints, the GraphQL API, and the published OpenAPI contract, with Zod validation of
   every response.
 - **Tooling**: per-environment config, safe disposable test data, a cumulative pass-rate history report, GitHub
-  Actions CI, and a Claude Code orchestrator that writes tests from requirements.
+  Actions CI, a Claude Code orchestrator that writes tests from requirements, and a CI auto-heal workflow that fixes
+  failing tests on `main` and opens a pull request, or files an issue for what it cannot fix.
 
 ### Smoke, accessibility and failure-state tests
 
