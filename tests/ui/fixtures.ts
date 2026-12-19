@@ -1,11 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { BrowserContextOptions } from '@playwright/test';
+import type { BrowserContextOptions, PlaywrightWorkerArgs } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { expect, test as apiTest } from '../api/fixtures.ts';
+import { requestApiKey } from '../api/utils/users-api-client.ts';
 import { getLoginCredentials } from '../utils/environment.ts';
+import { AccountApiMock } from './mocks/account-api-mock.ts';
+import { TimingApiMock } from './mocks/timing-api-mock.ts';
 import { UsersApiMock } from './mocks/users-api-mock.ts';
+import { AppHeader } from './pages/app-header.page.ts';
+import { ForgotPasswordPage } from './pages/forgot-password.page.ts';
 import { LoginPage } from './pages/login.page.ts';
+import { MailPage } from './pages/mail.page.ts';
+import { NetworkSettingsPage } from './pages/network-settings.page.ts';
+import { PlaygroundPage } from './pages/playground.page.ts';
+import { RegisterPage } from './pages/register.page.ts';
+import { ResetPasswordPage } from './pages/reset-password.page.ts';
+import { UserDetailPage } from './pages/user-detail.page.ts';
 import { UsersPage, workspaceStorageKey } from './pages/users.page.ts';
 
 /** UI page objects and authenticated page resources injected into UI tests. */
@@ -15,6 +26,24 @@ type UiFixtures = {
   authenticatedUsersPage: UsersPage;
   makeAxeBuilder: () => AxeBuilder;
   usersApiMock: UsersApiMock;
+  accountApiMock: AccountApiMock;
+  registerPage: RegisterPage;
+  forgotPasswordPage: ForgotPasswordPage;
+  resetPasswordPage: ResetPasswordPage;
+  mailPage: MailPage;
+  userDetailPage: UserDetailPage;
+  appHeader: AppHeader;
+  playgroundPage: PlaygroundPage;
+  networkSettings: NetworkSettingsPage;
+  timingApiMock: TimingApiMock;
+  /**
+   * The users screen, signed in to the browser's own workspace with the `apiKey` login's session.
+   * Use with `signedOutState`, so each test starts from the sample users and no other test
+   * changes them.
+   */
+  isolatedUsersPage: UsersPage;
+  /** The users page after `viewerUser` has signed in through the login page. */
+  viewerUsersPage: UsersPage;
 };
 
 /** A browser storage state as an object (the option also accepts a path to a JSON file). */
@@ -43,6 +72,42 @@ export function signedOutState(baseURL: string | undefined): StorageState {
       },
     ],
   };
+}
+
+/**
+ * A signed-in browser state on a workspace (private copy of the users) of its own, made by signing
+ * in through the API. Unlike the shared saved state, settings saved for the workspace, such as a
+ * response delay or chaos mode, reach no other test. The API fixtures sign in to the same
+ * workspace. Without login credentials it is signed out, so `authenticatedUsersPage` skips. Use it
+ * with `test.use({ storageState: ({ playwright, baseURL }, use) => ... })`.
+ */
+export async function signedInOwnWorkspaceState(
+  playwright: PlaywrightWorkerArgs['playwright'],
+  baseURL: string | undefined,
+): Promise<StorageState> {
+  const credentials = getLoginCredentials();
+  if (!credentials || !baseURL) {
+    return signedOutState(baseURL);
+  }
+
+  const workspace = `pw-${randomUUID()}`;
+  const request = await playwright.request.newContext({ baseURL });
+  try {
+    // Signing in sets the HttpOnly session cookie on this request context.
+    await requestApiKey(request, credentials, workspace);
+    const { cookies } = await request.storageState();
+    return {
+      cookies,
+      origins: [
+        {
+          origin: new URL(baseURL).origin,
+          localStorage: [{ name: workspaceStorageKey, value: workspace }],
+        },
+      ],
+    };
+  } finally {
+    await request.dispose();
+  }
 }
 
 /** Reads the workspace a browser storage state (a file path or object) uses for the app's origin. */
@@ -97,6 +162,67 @@ export const test = apiTest.extend<UiFixtures>({
 
   usersApiMock: async ({ page }, use) => {
     await use(new UsersApiMock(page));
+  },
+
+  accountApiMock: async ({ page }, use) => {
+    await use(new AccountApiMock(page));
+  },
+
+  registerPage: async ({ page }, use) => {
+    await use(new RegisterPage(page));
+  },
+
+  forgotPasswordPage: async ({ page }, use) => {
+    await use(new ForgotPasswordPage(page));
+  },
+
+  resetPasswordPage: async ({ page }, use) => {
+    await use(new ResetPasswordPage(page));
+  },
+
+  mailPage: async ({ page }, use) => {
+    await use(new MailPage(page));
+  },
+
+  userDetailPage: async ({ page }, use) => {
+    await use(new UserDetailPage(page));
+  },
+
+  appHeader: async ({ page }, use) => {
+    await use(new AppHeader(page));
+  },
+
+  playgroundPage: async ({ page }, use) => {
+    await use(new PlaygroundPage(page));
+  },
+
+  networkSettings: async ({ page }, use) => {
+    await use(new NetworkSettingsPage(page));
+  },
+
+  timingApiMock: async ({ page }, use) => {
+    await use(new TimingApiMock(page));
+  },
+
+  isolatedUsersPage: async ({ context, baseURL, apiKey, usersPage }, use) => {
+    if (!baseURL) {
+      throw new Error('BASE_URL is required to sign in to a workspace');
+    }
+    // A login key is also a session: the app reads it from the HttpOnly "session" cookie.
+    await context.addCookies([{ name: 'session', value: apiKey, url: baseURL }]);
+    await usersPage.goto();
+    await expect(usersPage.heading).toBeVisible();
+    await expect(usersPage.userRows.first()).toBeVisible();
+    await use(usersPage);
+  },
+
+  viewerUsersPage: async ({ page, loginPage, usersPage, viewerUser }, use) => {
+    await loginPage.goto();
+    await loginPage.login(viewerUser.username, viewerUser.password);
+    await expect(page).toHaveURL(/\/usersPage\.html$/);
+    await expect(usersPage.currentUserAccess).toHaveText('Viewer');
+    await expect(usersPage.userRows.first()).toBeVisible();
+    await use(usersPage);
   },
 });
 

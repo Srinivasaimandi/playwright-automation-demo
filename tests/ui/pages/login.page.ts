@@ -10,6 +10,7 @@ export class LoginPage {
   readonly passwordVisibilityToggle: Locator;
   readonly rememberMeCheckbox: Locator;
   readonly submitButton: Locator;
+  readonly forgotPasswordLink: Locator;
   /** Why the visitor is here, e.g. "You've signed out." */
   readonly notice: Locator;
   /** Sign-in errors such as missing fields or wrong credentials. */
@@ -37,6 +38,7 @@ export class LoginPage {
     this.passwordVisibilityToggle = page.getByRole('button', { name: /^(Show|Hide) password$/ });
     this.rememberMeCheckbox = page.getByRole('checkbox', { name: 'Remember me for 30 days' });
     this.submitButton = page.getByRole('button', { name: 'Sign in', exact: true });
+    this.forgotPasswordLink = page.getByRole('link', { name: 'Forgot password?' });
     this.notice = main.getByRole('status');
     this.errorMessage = main.getByRole('alert');
     // The card has no role or accessible name, so it is found by its test ID.

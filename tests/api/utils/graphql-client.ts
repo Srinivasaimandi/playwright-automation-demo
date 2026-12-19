@@ -28,6 +28,8 @@ export const graphqlDocuments = {
     updateUser(id: $id, name: $name, email: $email, username: $username, password: $password) { ${userFields} }
   }`,
   deleteUser: 'mutation DeleteUser($id: Int!) { deleteUser(id: $id) }',
+  deleteUsers: 'mutation DeleteUsers($ids: [Int!]!) { deleteUsers(ids: $ids) }',
+  resetData: 'mutation ResetData { resetData }',
 } as const;
 
 /** A GraphQL response with its HTTP status, before the caller decides whether errors are expected. */

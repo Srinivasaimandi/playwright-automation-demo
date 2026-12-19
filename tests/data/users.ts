@@ -6,6 +6,22 @@ export type NewUserData = Readonly<{
   password: string;
 }>;
 
+/** Optional profile fields the users API accepts on create and update, in the API's values. */
+export type UserProfileData = Readonly<{
+  role?: string | null;
+  country?: string | null;
+  status?: string;
+  skills?: readonly string[];
+  dateOfBirth?: string | null;
+  experience?: number;
+  bio?: string;
+  /** An image as a data URL. */
+  avatar?: string | null;
+}>;
+
+/** A create-user payload: the required account fields plus any profile fields. */
+export type NewUserWithProfile = NewUserData & UserProfileData;
+
 /** A generated user payload paired with its server-assigned ID. */
 export type ApiTestUser = NewUserData & Readonly<{ id: number }>;
 
@@ -63,6 +79,8 @@ export const usersTestData = {
   },
   /** Seeded user the API refuses to delete. */
   deleteProtectedUserId: 3,
+  /** Name of the seeded protected user. */
+  protectedUserName: 'Srinivasa Rao Imandi',
   searches: {
     /** Lower-case fragment of seeded names (Jane Smith, Srinivasa Rao Imandi) that no other seeded field contains. */
     janeByPartialName: 'an',
@@ -114,6 +132,7 @@ export const usersTestData = {
     jane: Pick<NewUserData, 'name' | 'email' | 'username'>;
   };
   deleteProtectedUserId: number;
+  protectedUserName: string;
   searches: {
     janeByPartialName: string;
     janeByEmailCaseInsensitive: string;
@@ -127,3 +146,48 @@ export const usersTestData = {
   newUser: NewUserData;
   newUserProfile: UserFormProfile;
 };
+
+/**
+ * The sample users a new workspace starts with, as the users screen lists them (the admin account,
+ * ID 0, is never listed).
+ */
+export const sampleUsers = {
+  /** Names in the default (ID) order. */
+  namesInDefaultOrder: [
+    'John Doe',
+    'Jane Smith',
+    'Srinivasa Rao Imandi',
+    'Emmie Friesen',
+    'Clare Destiny',
+    'Stevie Lloyd',
+    'Vladimir Rossie',
+    'Elsie Walker',
+  ],
+  /** Every listed user except the protected one, who has no working checkbox. */
+  selectableNames: [
+    'John Doe',
+    'Jane Smith',
+    'Emmie Friesen',
+    'Clare Destiny',
+    'Stevie Lloyd',
+    'Vladimir Rossie',
+    'Elsie Walker',
+  ],
+  john: { id: 1, name: 'John Doe', username: 'johndoe' },
+  jane: { id: 2, name: 'Jane Smith' },
+  emmie: { id: 4, name: 'Emmie Friesen' },
+  clare: { name: 'Clare Destiny' },
+  stevie: { id: 6, name: 'Stevie Lloyd' },
+  vladimir: { id: 7, name: 'Vladimir Rossie' },
+  /** Users with the QA engineer role, in default order. */
+  qaEngineerNames: ['Jane Smith', 'Srinivasa Rao Imandi', 'Elsie Walker'],
+  /** Users with the developer role, in default order. */
+  developerNames: ['John Doe', 'Vladimir Rossie'],
+  /** Page 2 of the list sorted by experience, most first, five rows per page. */
+  experienceDescendingPage2: ['Emmie Friesen', 'Elsie Walker', 'Stevie Lloyd'],
+  /** The listed users plus the admin account, which the API (and its export) includes. */
+  apiUserCount: 9,
+} as const;
+
+/** Message the API returns when a viewer tries to change anything. */
+export const readOnlyMessage = 'Viewers can only read. Ask an admin to make this change.';
