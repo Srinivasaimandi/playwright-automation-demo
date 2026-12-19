@@ -5,7 +5,7 @@ import { getLoginCredentials } from '../utils/environment.ts';
 import { LoginPage } from './pages/login.page.ts';
 import { UsersPage, workspaceStorageKey } from './pages/users.page.ts';
 
-const authStatePath = resolve(process.cwd(), '.auth/user.json');
+const authStatePath = resolve(process.cwd(), process.env.AUTH_STATE_PATH ?? '.auth/user.json');
 
 test('authenticate and save browser storage state', async ({ page }) => {
   const credentials = getLoginCredentials();

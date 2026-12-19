@@ -90,9 +90,49 @@ export const ApiMailMessageSchema = z.object({
   id: z.string().min(1),
   to: z.string().min(1),
   subject: z.string().min(1),
+  link: z.string().nullable(),
   code: z.string().nullable(),
   sentAt: z.string().min(1),
 });
 
 /** Validates the inbox listing, newest message first. */
 export const ApiMailSchema = z.array(ApiMailMessageSchema);
+export type ApiMail = z.infer<typeof ApiMailMessageSchema>;
+
+/** Validates the workspace's saved delay and chaos settings returned by `/api/test/timing`. */
+export const ApiTimingSettingsSchema = z.object({
+  workspace: z.string().min(1),
+  /** "1500" or "500-3000"; null when there is no delay. */
+  delay: z.string().min(1).nullable(),
+  /** A rate from 0 to 1; 0 when chaos mode is off. */
+  chaos: z.number().min(0).max(1),
+});
+
+export type ApiTimingSettings = z.infer<typeof ApiTimingSettingsSchema>;
+
+/** Validates the answer to a bulk delete: the IDs removed and how many. */
+export const ApiBulkDeleteResultSchema = z.object({
+  deleted: z.array(z.number().int().nonnegative()),
+  count: z.number().int().nonnegative(),
+});
+
+/** Validates the answer to a successful CSV import: how many users were added, and them. */
+export const ApiImportResultSchema = z.object({
+  imported: z.number().int().nonnegative(),
+  users: z.array(ApiUserRecordSchema),
+});
+
+/** Validates a rejected CSV import; `errors` lists each failing row (row 1 is the header). */
+export const ApiImportErrorSchema = z.object({
+  field: z.string().nullable(),
+  message: z.string().min(1),
+  errors: z
+    .array(
+      z.object({
+        row: z.number().int().positive(),
+        field: z.string().nullable(),
+        message: z.string().min(1),
+      }),
+    )
+    .optional(),
+});

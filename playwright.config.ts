@@ -22,7 +22,8 @@ if (existsSync(envFile)) {
 
 const isCI = Boolean(process.env.CI);
 const hasLoginCredentials = Boolean(process.env.LOGIN_USERNAME && process.env.LOGIN_PASSWORD);
-const authStatePath = resolve(process.cwd(), '.auth/user.json');
+// AUTH_STATE_PATH lets parallel runs against different servers keep separate sessions.
+const authStatePath = resolve(process.cwd(), process.env.AUTH_STATE_PATH ?? '.auth/user.json');
 const baseURL =
   process.env.BASE_URL ?? (testEnvironment === 'local' ? 'http://127.0.0.1:9899' : undefined);
 

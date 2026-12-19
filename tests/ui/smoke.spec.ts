@@ -1,3 +1,4 @@
+import { getLoginCredentials } from '../utils/environment.ts';
 import { expect, signedOutState, test } from './fixtures.ts';
 import type { Page } from '@playwright/test';
 
@@ -113,5 +114,74 @@ test.describe('Application home smoke tests', { tag: '@smoke' }, () => {
     diagnostics.assertNoErrors();
     expect(docsDiagnostics).toHaveLength(1);
     docsDiagnostics[0].assertNoErrors();
+  });
+});
+
+/** Header controls shared by every screen: the theme switch and the signed-in user. */
+test.describe('Shared chrome', { tag: '@smoke' }, () => {
+  // These tests start signed out, each in a new workspace; logging out revokes the session key,
+  // which must not be the one the shared signed-in state uses.
+  test.use({ storageState: async ({ baseURL }, use) => use(signedOutState(baseURL)) });
+
+  test('keeps the chosen theme after a reload and on other pages', async ({
+    page,
+    loginPage,
+    registerPage,
+    appHeader,
+  }) => {
+    await loginPage.goto();
+    const { themeToggle } = appHeader;
+    await expect(themeToggle).toHaveAccessibleName('Switch to dark theme');
+    await expect(themeToggle).toHaveAttribute('aria-pressed', 'false');
+
+    await themeToggle.click();
+    await expect(themeToggle).toHaveAccessibleName('Switch to light theme');
+    await expect(themeToggle).toHaveAttribute('aria-pressed', 'true');
+
+    await page.reload();
+    await expect(loginPage.heading).toBeVisible();
+    await expect(themeToggle).toHaveAccessibleName('Switch to light theme');
+    await expect(themeToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(appHeader.root).toHaveAttribute('data-theme', 'dark');
+
+    await registerPage.goto();
+    await expect(registerPage.heading).toBeVisible();
+    await expect(themeToggle).toHaveAccessibleName('Switch to light theme');
+    await expect(appHeader.root).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('shows the signed-in user and logs out from the user detail page', async ({
+    page,
+    loginPage,
+    usersPage,
+    userDetailPage,
+    appHeader,
+    testData,
+  }) => {
+    const credentials = getLoginCredentials();
+    if (!credentials) {
+      test.skip(true, 'Set LOGIN_USERNAME and LOGIN_PASSWORD to run this authenticated test');
+      return;
+    }
+    await loginPage.goto();
+    await loginPage.login(credentials.username, credentials.password);
+    await expect(usersPage.heading).toBeVisible();
+
+    await userDetailPage.goto(testData.deleteProtectedUserId);
+    await expect(userDetailPage.getHeading(testData.protectedUserName)).toBeVisible();
+    await expect(appHeader.currentUserName).toHaveText(credentials.username);
+    await expect(usersPage.currentUserAccess).toHaveText('Admin');
+
+    await usersPage.logout();
+
+    await expect(page).toHaveURL(/\/index\.html\?reason=signed-out$/);
+    await expect(loginPage.heading).toBeVisible();
+    await expect(loginPage.notice).toHaveText("You've signed out.");
+  });
+
+  test.fixme('shows the signed-in user and logs out from the inbox page', async () => {
+    // The inbox header (app/public/mail.html) has no signed-in user and no log out button: the
+    // inbox works without signing in and shows the browser's workspace mail, so there is nothing
+    // to check until the app adds them.
   });
 });

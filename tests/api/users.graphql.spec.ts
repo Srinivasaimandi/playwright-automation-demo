@@ -1,4 +1,5 @@
 import { createUniqueUserData } from '../data/factories.ts';
+import { readOnlyMessage } from '../data/users.ts';
 import { assertTestDataTargetIsSafe } from '../utils/environment.ts';
 import { expect, test } from './fixtures.ts';
 import { executeGraphql, graphqlDocuments } from './utils/graphql-client.ts';
@@ -189,5 +190,48 @@ test.describe('Users GraphQL API', { tag: ['@api', '@graphql'] }, () => {
     expect(result.status).toBe(400);
     expect(result.data).toBeUndefined();
     expect(result.errors).toMatchObject([{ extensions: { code: 'UNAUTHENTICATED' } }]);
+  });
+
+  test.describe('as a viewer', { tag: '@test-data' }, () => {
+    test('graphql mutations are forbidden for a viewer while queries work', async ({
+      viewerGraphqlApi,
+      viewerUser,
+      testData,
+    }) => {
+      const { jane } = testData.existingUsers;
+      const [target] = await viewerGraphqlApi.searchUsers({ email: jane.email });
+      expect(target).toMatchObject(jane);
+      const newUser = createUniqueUserData(testData.newUser);
+      const bulkUser = createUniqueUserData(testData.newUser);
+
+      const mutations: Record<string, [string, Record<string, unknown>]> = {
+        createUser: [graphqlDocuments.createUser, { ...newUser }],
+        bulkAddUsers: [graphqlDocuments.bulkAddUsers, { users: [bulkUser] }],
+        updateUser: [graphqlDocuments.updateUser, { id: target!.id, name: 'Changed' }],
+        deleteUser: [graphqlDocuments.deleteUser, { id: target!.id }],
+        deleteUsers: [graphqlDocuments.deleteUsers, { ids: [target!.id] }],
+        resetData: [graphqlDocuments.resetData, {}],
+      };
+
+      for (const [name, [document, variables]] of Object.entries(mutations)) {
+        await test.step(name, async () => {
+          const result = await viewerGraphqlApi.execute(document, variables);
+
+          // Non-null fields null out the whole of data; a nullable one (updateUser) is null itself.
+          expect(result.data?.[name] ?? null).toBeNull();
+          expect(result.errors).toMatchObject([
+            { message: readOnlyMessage, extensions: { code: 'FORBIDDEN' } },
+          ]);
+        });
+      }
+
+      // Queries still work, and show that nothing was added, changed or deleted.
+      await expect(viewerGraphqlApi.getUser(target!.id)).resolves.toEqual(target);
+      await expect(viewerGraphqlApi.searchUsers({ email: newUser.email })).resolves.toEqual([]);
+      await expect(viewerGraphqlApi.searchUsers({ email: bulkUser.email })).resolves.toEqual([]);
+      await expect(viewerGraphqlApi.getUser(viewerUser.id)).resolves.toMatchObject({
+        username: viewerUser.username,
+      });
+    });
   });
 });

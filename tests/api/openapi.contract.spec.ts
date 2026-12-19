@@ -9,7 +9,10 @@ import {
   resolveRefs,
 } from './utils/openapi.ts';
 import {
+  ApiBulkDeleteResultSchema,
   ApiErrorSchema,
+  ApiImportErrorSchema,
+  ApiImportResultSchema,
   ApiMessageSchema,
   ApiSessionSchema,
   ApiUserRecordSchema,
@@ -32,6 +35,9 @@ const responseSchemas: Record<string, z.ZodType> = {
   'PUT /users/{id} 400': ApiValidationErrorSchema,
   'PUT /users/reset-data 200': ApiMessageSchema,
   'PUT /users/reset-data 500': ApiErrorSchema,
+  'POST /users/import 201': ApiImportResultSchema,
+  'POST /users/import 400': ApiImportErrorSchema,
+  'POST /users/bulk-delete 200': ApiBulkDeleteResultSchema,
 };
 
 /**
@@ -50,7 +56,21 @@ const observedStatuses: Record<(typeof usersApiOperations)[number], string[]> = 
   'GET /users/{id}': ['200', '404'],
   'PUT /users/{id}': ['200', '404'],
   'DELETE /users/{id}': ['204', '403', '404'],
+  'GET /users/export': ['200', '400'],
+  'POST /users/import': ['201', '400', '415'],
+  'POST /users/bulk-delete': ['200', '400', '403', '404'],
 };
+
+/** The 403 a viewer's key gets for every write (`tests/api/users.api.spec.ts`, "as a viewer"). */
+const viewerWriteOperations = [
+  'POST /users',
+  'POST /users/bulk',
+  'PUT /users/{id}',
+  'DELETE /users/{id}',
+  'POST /users/bulk-delete',
+  'POST /users/import',
+  'PUT /users/reset-data',
+] as const;
 
 /** Checks the published OpenAPI document against the clients and schemas the suite relies on. */
 test.describe('Users API OpenAPI contract', { tag: ['@api', '@contract'] }, () => {
@@ -110,5 +130,26 @@ test.describe('Users API OpenAPI contract', { tag: ['@api', '@contract'] }, () =
     });
 
     expect(undocumented).toEqual([]);
+  });
+
+  /** Expected behaviour the app does not implement yet; each test passes once its defect is fixed. */
+  test.describe('known app defects', () => {
+    test.fail(
+      'documents the 403 a viewer gets for every write',
+      {
+        annotation: {
+          type: 'app-defect',
+          description:
+            'POST /users, POST /users/bulk, POST /users/import and PUT /users/reset-data return 403 READ_ONLY for a viewer key, but their OpenAPI responses list no 403',
+        },
+      },
+      () => {
+        const undocumented = viewerWriteOperations.filter(
+          (operation) => !Object.keys(getOperation(document, operation).responses).includes('403'),
+        );
+
+        expect(undocumented).toEqual([]);
+      },
+    );
   });
 });

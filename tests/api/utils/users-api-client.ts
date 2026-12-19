@@ -1,5 +1,5 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import type { NewUserData } from '../../data/users.ts';
+import type { NewUserData, NewUserWithProfile } from '../../data/users.ts';
 import { assertApiStatus, parseApiResponse } from './parse-response.ts';
 import type { ApiUser } from './schemas.ts';
 import {
@@ -28,7 +28,15 @@ export const usersApiOperations = [
   'GET /users/{id}',
   'PUT /users/{id}',
   'DELETE /users/{id}',
+  'GET /users/export',
+  'POST /users/import',
+  'POST /users/bulk-delete',
 ] as const;
+
+/** Filters, sort and ID list accepted by `GET /users/export`. */
+export type ExportParams = Partial<
+  Record<'q' | 'role' | 'status' | 'country' | 'sort' | 'ids', string>
+>;
 
 /**
  * Logs in and returns the validated API key used by the REST and GraphQL clients.
@@ -132,13 +140,13 @@ export class UsersApiClient {
   }
 
   /** Creates a user and validates the API's 201 response, which is the full user record. */
-  async createUser(data: NewUserData): Promise<ApiUser> {
+  async createUser(data: NewUserWithProfile): Promise<ApiUser> {
     const response = await this.createUserResponse(data);
     return parseApiResponse(response, ApiUserRecordSchema, 201);
   }
 
   /** Sends an authenticated create request and returns its unparsed response. */
-  async createUserResponse(data: Partial<NewUserData>): Promise<APIResponse> {
+  async createUserResponse(data: Partial<NewUserWithProfile>): Promise<APIResponse> {
     return this.request.post('/api/users', {
       data,
       headers: this.headers,
@@ -168,13 +176,13 @@ export class UsersApiClient {
   }
 
   /** Updates supplied fields and validates the returned user. */
-  async updateUser(id: number, data: Partial<NewUserData>): Promise<ApiUser> {
+  async updateUser(id: number, data: Partial<NewUserWithProfile>): Promise<ApiUser> {
     const response = await this.updateUserResponse(id, data);
     return parseApiResponse(response, ApiUserSchema);
   }
 
   /** Sends an authenticated update request and returns its unparsed response. */
-  async updateUserResponse(id: number, data: Partial<NewUserData>): Promise<APIResponse> {
+  async updateUserResponse(id: number, data: Partial<NewUserWithProfile>): Promise<APIResponse> {
     return this.request.put(`/api/users/${id}`, {
       data,
       headers: this.headers,
@@ -215,5 +223,28 @@ export class UsersApiClient {
     if (![204, 404].includes(response.status())) {
       assertApiStatus(response, 204);
     }
+  }
+
+  /** Sends an authenticated reset-data request and returns its unparsed response. */
+  async resetDataResponse(): Promise<APIResponse> {
+    return this.request.put('/api/users/reset-data', { headers: this.headers });
+  }
+
+  /** Requests users as CSV and returns the unparsed response. */
+  async exportUsersResponse(params: ExportParams = {}): Promise<APIResponse> {
+    return this.request.get('/api/users/export', { headers: this.headers, params });
+  }
+
+  /** Sends a CSV file as the body, as `text/csv` unless another content type is given. */
+  async importUsersResponse(csv: string, contentType = 'text/csv'): Promise<APIResponse> {
+    return this.request.post('/api/users/import', {
+      headers: { ...this.headers, 'Content-Type': contentType },
+      data: csv,
+    });
+  }
+
+  /** Sends a bulk-delete request with any body and returns the unparsed response. */
+  async bulkDeleteUsersResponse(body: unknown): Promise<APIResponse> {
+    return this.request.post('/api/users/bulk-delete', { headers: this.headers, data: body });
   }
 }

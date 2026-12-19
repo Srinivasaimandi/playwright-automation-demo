@@ -6,6 +6,7 @@ import { usersTestData } from '../data/users.ts';
 import { assertTestDataTargetIsSafe, getLoginCredentials } from '../utils/environment.ts';
 import { AccountApiClient } from './utils/account-api-client.ts';
 import { GraphqlClient } from './utils/graphql-client.ts';
+import { TimingApiClient } from './utils/timing-api-client.ts';
 import { requestApiKey, UsersApiClient } from './utils/users-api-client.ts';
 
 /** API resources provided to each API test. */
@@ -24,6 +25,19 @@ type ApiFixtures = {
   accountApi: AccountApiClient;
   /** A unique self-registered user with two-step verification on, in `accountApi`'s workspace. */
   twoFactorUser: NewUserData;
+  /** Saved delay and chaos settings for `apiWorkspace`, turned off again after the test. */
+  timingApi: TimingApiClient;
+  /** A self-registered viewer in `accountApi`'s workspace. */
+  viewerUser: ApiTestUser;
+  /** A login key for `viewerUser`, on the same workspace. */
+  viewerApiKey: string;
+  viewerUsersApi: UsersApiClient;
+  viewerGraphqlApi: GraphqlClient;
+  /**
+   * Replaces the workspace's users with the sample users plus `generate` made-up ones through
+   * `POST /api/test/seed`; the workspace is reset to the sample users afterwards.
+   */
+  seedWorkspace: (generate: number) => Promise<void>;
   testData: typeof usersTestData;
 };
 
@@ -76,6 +90,61 @@ export const test = base.extend<ApiFixtures>({
     await accountApi.register({ ...userData, twoFactor: true });
     // No clean-up: the user exists only in this test's own workspace, which no other test uses.
     await use(userData);
+  },
+
+  timingApi: async ({ request, apiKey }, use) => {
+    const timingApi = new TimingApiClient(request, apiKey);
+    try {
+      await use(timingApi);
+    } finally {
+      await timingApi.turnOff();
+    }
+  },
+
+  viewerUser: async ({ baseURL, accountApi, testData }, use) => {
+    assertTestDataTargetIsSafe(baseURL);
+    const userData = createUniqueUserData(testData.newUser);
+    const { id } = await accountApi.register(userData);
+    // No clean-up: the user exists only in this test's own workspace, which no other test uses.
+    await use({ ...userData, id });
+  },
+
+  viewerApiKey: async ({ request, accountApi, viewerUser }, use) => {
+    const { username, password } = viewerUser;
+    await use(await requestApiKey(request, { username, password }, accountApi.workspace));
+  },
+
+  viewerUsersApi: async ({ request, viewerApiKey }, use) => {
+    await use(UsersApiClient.withApiKey(request, viewerApiKey));
+  },
+
+  viewerGraphqlApi: async ({ request, viewerApiKey }, use) => {
+    await use(GraphqlClient.withApiKey(request, viewerApiKey));
+  },
+
+  seedWorkspace: async ({ request, apiKey, baseURL }, use) => {
+    assertTestDataTargetIsSafe(baseURL);
+    const headers = { 'x-api-key': apiKey };
+    let seeded = false;
+    try {
+      await use(async (generate) => {
+        const response = await request.post('/api/test/seed', {
+          headers,
+          data: { keepSampleUsers: true, generate },
+        });
+        if (response.status() !== 201) {
+          throw new Error(`POST /api/test/seed returned ${response.status()}`);
+        }
+        seeded = true;
+      });
+    } finally {
+      if (seeded) {
+        const response = await request.post('/api/test/reset', { headers });
+        if (response.status() !== 200) {
+          throw new Error(`POST /api/test/reset returned ${response.status()}`);
+        }
+      }
+    }
   },
 
   testData: async ({}, use) => {
