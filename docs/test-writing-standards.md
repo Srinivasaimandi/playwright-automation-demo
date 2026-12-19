@@ -6,19 +6,21 @@ The rules every new or changed Playwright test in this repo must follow. They ar
 
 ## Where files go
 
-| Kind of test                  | Location                                   | Playwright project                   |
-| ----------------------------- | ------------------------------------------ | ------------------------------------ |
-| UI scenario on one screen     | `tests/ui/<feature>.spec.ts`               | `chromium` (other browsers disabled) |
-| Multi-screen user journey     | `tests/ui/e2e/<journey>.spec.ts`           | `chromium` (other browsers disabled) |
-| Accessibility scan            | `tests/ui/accessibility.spec.ts`           | all UI projects                      |
-| REST API contract / CRUD      | `tests/api/<resource>.api.spec.ts`         | `api`                                |
-| GraphQL API                   | `tests/api/<resource>.graphql.spec.ts`     | `api`                                |
-| OpenAPI document checks       | `tests/api/openapi.contract.spec.ts`       | `api`                                |
-| Test that resets all app data | `tests/api/destructive/<name>.api.spec.ts` | `api-destructive` (runs last)        |
-| Network mocks for UI tests    | `tests/ui/mocks/<api>-mock.ts`             | —                                    |
-| Page object                   | `tests/ui/pages/<page>.page.ts`            | —                                    |
-| API client / response schema  | `tests/api/utils/`                         | —                                    |
-| Shared test data / factories  | `tests/data/`                              | —                                    |
+| Kind of test                     | Location                                          | Playwright project                   |
+| -------------------------------- | ------------------------------------------------- | ------------------------------------ |
+| UI scenario on one screen        | `tests/ui/<feature>.spec.ts`                      | `chromium` (other browsers disabled) |
+| Multi-screen user journey        | `tests/ui/e2e/<journey>.spec.ts`                  | `chromium` (other browsers disabled) |
+| Accessibility scan               | `tests/ui/accessibility.spec.ts`                  | `chromium` (other browsers disabled) |
+| REST API contract / CRUD         | `tests/api/<resource>.api.spec.ts`                | `api`                                |
+| GraphQL API                      | `tests/api/<resource>.graphql.spec.ts`            | `api`                                |
+| OpenAPI document checks          | `tests/api/openapi.contract.spec.ts`              | `api`                                |
+| Test that resets all app data    | `tests/api/destructive/<name>.api.spec.ts`        | `api-destructive` (runs last)        |
+| Network mocks for UI tests       | `tests/ui/mocks/<api>-mock.ts` (extend `ApiMock`) | —                                    |
+| Page object                      | `tests/ui/pages/<page>.page.ts`                   | —                                    |
+| API client / response schema     | `tests/api/utils/`                                | —                                    |
+| Shared test data / factories     | `tests/data/`                                     | —                                    |
+| Generic helpers (CSV, downloads) | `tests/utils/`                                    | —                                    |
+| Test plans                       | `specs/`                                          | —                                    |
 
 Prefer adding a `test` to an existing spec file for the same feature over creating a new file.
 
@@ -26,8 +28,13 @@ Prefer adding a `test` to an existing spec file for the same feature over creati
 
 - UI specs import `{ expect, test }` from `./fixtures.ts` (or `../fixtures.ts` from `e2e/`). API specs import from
   `./fixtures.ts` in `tests/api`. Never import `test` directly from `@playwright/test` in a spec (only `auth.setup.ts` does).
-- Use the provided fixtures instead of constructing objects in tests: `loginPage`, `usersPage`,
-  `authenticatedUsersPage`, `usersApiMock`, `usersApi`, `graphqlApi`, `apiTestUser`, `testData`.
+- Use the provided fixtures instead of constructing objects in tests. UI: the page objects (`loginPage`,
+  `usersPage`, `registerPage`, `forgotPasswordPage`, `resetPasswordPage`, `mailPage`, `userDetailPage`,
+  `playgroundPage`, `appHeader`, `networkSettings`), `authenticatedUsersPage`, `isolatedUsersPage`,
+  `viewerUsersPage`, `makeAxeBuilder`, and the `usersApiMock`, `accountApiMock` and `timingApiMock` mocks. API:
+  `usersApi`, `graphqlApi`, `apiTestUser`, `accountApi`, `twoFactorUser`, `viewerUser`, `viewerUsersApi`,
+  `viewerGraphqlApi`, `timingApi`, `seedWorkspace`, `testData`. The full list is in the README and the developer
+  guide.
 - Use `.ts` extensions in relative imports (the repo runs native TypeScript ESM).
 - If a test needs a new reusable resource, add a fixture in the matching `fixtures.ts` rather than setup code in the spec.
 
@@ -35,6 +42,8 @@ Prefer adding a `test` to an existing spec file for the same feature over creati
 
 - Wrap tests in `test.describe('<Feature>', { tag: '@<feature>' }, () => { ... })` with a one-line JSDoc comment above it.
 - Test titles are lowercase behaviour statements: `'filters users by email without case sensitivity'`.
+- Feature tags in use: `@login`, `@users`, `@register`, `@password-reset`, `@mail`, `@user-detail`, `@roles`,
+  `@playground`, `@timing`. Reuse one of these for a feature that already has a suite.
 - Tags: `@smoke` for fast critical-path checks, `@validation` for input rules, `@auth` for login-dependent checks,
   `@e2e` on journeys, `@a11y` on accessibility scans, `@api` on API suites, `@graphql` on GraphQL suites,
   `@contract` on OpenAPI checks, `@mocked` on UI tests that mock the network, and **`@test-data` on any test that creates, edits or deletes data**
@@ -62,12 +71,15 @@ Prefer adding a `test` to an existing spec file for the same feature over creati
 
 - Scan with the `makeAxeBuilder` fixture, which checks WCAG 2.1 A/AA rules, and assert
   `expect(results.violations).toEqual([])`. Scope a scan with `.include(...)` instead of disabling rules.
-- Mock the users API with the `usersApiMock` fixture rather than calling `page.route()` in a spec: `fulfill` for
+- Mock app APIs with the `usersApiMock`, `accountApiMock` or `timingApiMock` fixture rather than calling
+  `page.route()` in a spec; to mock another API, add a class that extends `ApiMock` in `tests/ui/mocks/` and a
+  fixture for it. Use `fulfill` for
   canned responses and error statuses, `abort` for network failures, and `hold` to check the page while a response
   is slow (never use a fixed delay). Requests the mock does not match reach the real app. Do not use
   `context.setOffline()`: Firefox ignores it for loopback hosts.
 - Mock rows that a test edits or deletes with `testData.mockUsers`, whose IDs no real user has.
-- Always mock `resetData` in UI tests: a real reset deletes users that parallel tests depend on.
+- Always mock `resetData` in UI tests that use the shared saved login: a real reset restores the sample users in
+  that workspace, which other tests share.
 
 ## Known app defects
 
@@ -85,6 +97,12 @@ Prefer adding a `test` to an existing spec file for the same feature over creati
 - Tests that mutate data call `assertTestDataTargetIsSafe(baseURL)` first, are tagged `@test-data`, and clean up in a
   `finally` block (or use the `apiTestUser` fixture, which cleans up for you).
 - Tests must be independent and parallel-safe: no reliance on order or on data another test creates.
+- The app keeps data per workspace. A test that changes data or settings for the whole workspace (a reset, bulk
+  seeding with `seedWorkspace`, saved delays or chaos mode) gets a workspace of its own:
+  `test.use({ storageState: ({ baseURL }, use) => use(signedOutState(baseURL)) })` with `isolatedUsersPage`, or
+  `signedInOwnWorkspaceState(playwright, baseURL)`. API fixtures follow the browser's workspace automatically.
+- Users registered through `accountApi` (`twoFactorUser`, `viewerUser`) exist only in the test's own workspace and
+  need no clean-up.
 
 ## Quality gates
 
