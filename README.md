@@ -1,36 +1,77 @@
 # Playwright Test Framework
 
-TypeScript end-to-end testing with Playwright Test, plus a workspace Playwright MCP server for VS Code.
+TypeScript end-to-end testing with Playwright Test, plus workspace Playwright MCP servers for VS Code and Claude Code.
 
 See the [framework developer guide](./docs/index.html) for the architecture, fixtures, API validation, environment safety rules, the requirement-to-test orchestrator, and file-by-file reference. Test conventions are in [`docs/test-writing-standards.md`](./docs/test-writing-standards.md).
 
 ## What it covers
 
-- **UI**: login, users screen, home-page smoke checks, end-to-end journeys, axe-core accessibility scans, and
-  network-mocked failure states, in Chromium (Firefox, WebKit and a Pixel 7 mobile viewport are configured but
-  disabled).
-- **API**: REST CRUD and bulk endpoints, the GraphQL API, and the published OpenAPI contract, with Zod validation of
-  every response.
-- **Tooling**: per-environment config, safe disposable test data, a cumulative pass-rate history report, GitHub
-  Actions CI, and a Claude Code orchestrator that writes tests from requirements.
+- **UI**: login (including two-step verification), self-registration, forgot and reset password, the test mail
+  inbox, the users screen (list controls, CSV export and import, bulk delete, the user form), the user detail page,
+  admin and viewer roles, slow and flaky responses, the browser-feature playground, home-page smoke checks,
+  end-to-end journeys, axe-core accessibility scans, and network-mocked failure states. UI tests run in Chromium
+  (Firefox, WebKit and a Pixel 7 mobile viewport are configured but disabled).
+- **API**: REST CRUD, bulk, export, import and bulk-delete endpoints, viewer permissions, the timing (response
+  delay) API, the GraphQL API, and the published OpenAPI contract, with Zod validation of every response.
+- **Tooling**: per-environment config, per-test app workspaces and safe disposable test data, a cumulative pass-rate
+  history report, GitHub Actions CI, a Claude Code orchestrator that writes tests from requirements, and Playwright's
+  planner and generator agents for test plans.
 
-### Smoke, accessibility and failure-state tests
+`specs/existing-scenarios.md` lists every automated scenario (255 in 19 files, generated from
+`npx playwright test --list`); regenerate it after adding or renaming tests.
 
-- `tests/ui/smoke.spec.ts` (`@smoke`) loads the real home page and checks for console and network errors. Its
-  Swagger documentation navigation test is currently skipped (`test.skip`).
-- `tests/ui/accessibility.spec.ts` (`@a11y`) scans the login page, users page and add-user dialog with
-  [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.1 A/AA rules. Any violation fails the test.
-- The `@mocked` tests in `tests/ui/users.spec.ts` use the `usersApiMock` fixture (`tests/ui/mocks/users-api-mock.ts`),
-  which wraps `page.route()`. They simulate network failures, server errors, rejected sessions, empty results, slow
-  responses, and rejected or failed saves, edits, deletes and data resets, then check what the page shows. Mocked
-  rows use IDs no real user has, so a request that escapes its mock cannot change seeded data.
+### UI suites
 
-### GraphQL and OpenAPI contract tests
+| Spec                                 | Tag               | Covers                                                                                        |
+| ------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------- |
+| `tests/ui/login.spec.ts`             | `@login`          | Form, validation, failed sign-in, two-step verification codes, notices, form controls         |
+| `tests/ui/register.spec.ts`          | `@register`       | Registration form, live password rules, validation, creating a viewer account                 |
+| `tests/ui/password-reset.spec.ts`    | `@password-reset` | Forgot-password requests, the reset email, choosing a new password from its link              |
+| `tests/ui/mail.spec.ts`              | `@mail`           | The test inbox, whose emails are kept per workspace                                           |
+| `tests/ui/users.spec.ts`             | `@users`          | Table, search, filters, sort, paging, export, import, bulk delete, user form, mocked failures |
+| `tests/ui/user-detail.spec.ts`       | `@user-detail`    | One user's profile page and the admin actions on it                                           |
+| `tests/ui/roles.spec.ts`             | `@roles`          | What admins and self-registered viewers can see and do                                        |
+| `tests/ui/resilience.spec.ts`        | `@timing`         | Slow and failing responses and the network settings dialog (delay and chaos mode)             |
+| `tests/ui/playground.spec.ts`        | `@playground`     | Dialogs, permissions, Basic Auth, redirects, status codes and other browser features          |
+| `tests/ui/smoke.spec.ts`             | `@smoke`          | Home page with no console or network errors, theme persistence, the shared header             |
+| `tests/ui/accessibility.spec.ts`     | `@a11y`           | axe-core WCAG 2.1 A/AA scans of every screen and dialog                                       |
+| `tests/ui/e2e/users-journey.spec.ts` | `@e2e`            | Login, search and logout; add, update and delete                                              |
+| `tests/ui/seed.spec.ts`              | none              | Starting page for the Playwright planner and generator agents                                 |
 
+The accessibility scans use [axe-core](https://github.com/dequelabs/axe-core). Known colour-contrast defects are
+excluded from the main scans and tracked by their own `test.fail` tests, so any other violation still fails.
+
+The `@mocked` tests use the `usersApiMock`, `accountApiMock` and `timingApiMock` fixtures (`tests/ui/mocks/`), which
+share the `ApiMock` base in `api-mock.ts` and wrap `page.route()`. They simulate network failures, server errors,
+rejected sessions, empty results, slow responses, and failed saves, edits, deletes and data resets, then check what
+the page shows. Mocked rows use IDs no real user has, so a request that escapes its mock cannot change real data.
+
+The playground's notification test is `test.fixme`: headless Chromium reports the permission as granted but keeps
+`Notification.permission` at `denied`.
+
+### API suites
+
+- `tests/api/users.api.spec.ts` (`@api`) covers REST CRUD, `POST /users/bulk`, export, import and bulk delete, and
+  the 403 a viewer gets for every write.
 - `tests/api/users.graphql.spec.ts` (`@graphql`) covers the `/graphql` queries and mutations through the
-  `graphqlApi` fixture.
+  `graphqlApi` fixture, including viewer permissions.
+- `tests/api/timing.api.spec.ts` (`@timing`) covers response delays requested with the `x-delay` header, the
+  `?delay=` parameter and saved workspace timing settings.
 - `tests/api/openapi.contract.spec.ts` (`@contract`) reads the OpenAPI document Swagger UI serves at `/api-docs` and
   checks it against the REST client's operation list and the suite's Zod schemas.
+
+### Workspaces
+
+The app keeps users in memory in **workspaces**: private copies of the sample users. Each login gets its own
+workspace, chosen with the `x-workspace` header, and each browser stores its workspace name in local storage
+(`users-app-workspace`). The fixtures use this to keep tests apart:
+
+- API fixtures sign in to a new workspace for each test unless `apiWorkspace` names one.
+- UI fixtures set `apiWorkspace` to the browser's workspace, so a test's API setup and clean-up reach the data its
+  page shows.
+- `signedOutState(baseURL)` and `signedInOwnWorkspaceState(playwright, baseURL)` in `tests/ui/fixtures.ts` build a
+  browser state with a workspace of its own. Use them with `test.use({ storageState: ... })` when a test changes
+  workspace-wide data or settings, such as response delays or chaos mode.
 
 ## Stack
 
@@ -96,7 +137,7 @@ npm run app:update
 `npm run test:local` runs the full suite; run API tests alone with `npm run test:api`. Filter by tag with
 `--grep @tag` or exclude with `--grep-invert @tag` (see [Tags](#tags)).
 
-The login spec covers form rendering, required-field validation, and successful authentication. Set `LOGIN_USERNAME` and `LOGIN_PASSWORD` in the selected environment file or CI secrets to run the authenticated test; it is skipped if either value is missing. Run the login tests with:
+Set `LOGIN_USERNAME` and `LOGIN_PASSWORD` in the selected environment file or CI secrets to run authenticated tests; they are skipped if either value is missing. Run one suite by its tag, for example the login tests:
 
 ```bash
 npm run test:local -- --grep @login
@@ -115,6 +156,9 @@ cp env/.env.dev.example env/.env.dev
 cp env/.env.staging.example env/.env.staging
 ```
 
+Set `AUTH_STATE_PATH` to save and load the signed-in browser state somewhere other than `.auth/user.json`, so
+parallel runs against different servers keep separate sessions.
+
 `env/.env` is also supported as a fallback for local runs. Environment files are ignored by Git; keep credentials there for local work and use your CI secret store in CI. For application tests, navigate with `page.goto('/')` so Playwright uses the selected environment's `BASE_URL`.
 
 **Test data safety.** The `test` environment is intended for a disposable test instance. Set `BASE_URL`, `LOGIN_USERNAME`, `LOGIN_PASSWORD`, and `TEST_DATA_ALLOWED_HOSTS` in `env/.env.test` or CI. A loopback URL starts the bundled app; remote test URLs must already be reachable. The API test-data fixture creates a unique user for its test and deletes it afterward; it only permits loopback hosts under `TEST_ENV=local`, or explicitly allowlisted hosts under `TEST_ENV=test`. Do not point it at development, staging, or production data. Development and staging scripts exclude tests tagged `@test-data`, which create or delete users.
@@ -131,9 +175,11 @@ specs live under `tests/api/` and run once in the `api` project.
 | `api`             | `tests/api/**/*.spec.ts` (not `destructive/`) | REST, GraphQL and OpenAPI specs, run once                    |
 | `api-destructive` | `tests/api/destructive/**/*.spec.ts`          | Runs after all other projects; skipped if any of them fails  |
 
-`PUT /users/reset-data` deletes every user added since startup, so its spec lives in `tests/api/destructive/` and
-runs in the `api-destructive` project. That project starts after all other projects finish and is skipped if any of
-them has a failing test.
+`PUT /users/reset-data` restores the sample users. The app now limits the reset to the caller's workspace, but as a
+precaution its spec still lives in `tests/api/destructive/` and runs in the `api-destructive` project. That project
+starts after all other projects finish and is skipped if any of them has a failing test.
+
+`tests/ui/seed.spec.ts` runs in the `chromium` project with the other UI specs.
 
 Note: `slowMo` is commented out in `playwright.config.ts`, so UI runs at full speed. Uncomment it (500 ms) under
 `launchOptions` to slow actions down for watching. Traces are recorded on the first retry (CI only, where retries are 2); screenshots and video are kept for
@@ -145,10 +191,15 @@ failures.
 | ------------------------------- | ----------------------------------------------------------------------- |
 | `@smoke`                        | Fast critical-path checks                                               |
 | `@login`, `@users`              | Login form and users screen suites                                      |
+| `@register`, `@password-reset`  | Self-registration and forgot/reset password suites                      |
+| `@mail`, `@user-detail`         | Test inbox and user detail page suites                                  |
+| `@roles`                        | Admin and viewer permissions                                            |
+| `@playground`                   | Browser-feature playground                                              |
+| `@timing`                       | Slow and flaky responses (UI) and the timing API                        |
 | `@validation`, `@auth`          | Input validation; tests that need credentials                           |
 | `@e2e`                          | Multi-screen journeys                                                   |
 | `@a11y`                         | axe-core WCAG 2.1 A/AA scans                                            |
-| `@mocked`                       | UI tests that mock the users API                                        |
+| `@mocked`                       | UI tests that mock app API endpoints                                    |
 | `@api`, `@graphql`, `@contract` | REST, GraphQL and OpenAPI contract suites                               |
 | `@test-data`                    | Creates, edits or deletes data; excluded from `test:dev`/`test:staging` |
 
@@ -182,18 +233,19 @@ report pages from the saved history, and `npm run test:report` to open Playwrigh
 ├── env/                      # .env.<environment>.example templates
 ├── requirement/              # Requirements read by the requirement-to-test orchestrator
 ├── scripts/                  # App updater, cumulative history reporter and report renderer
+├── specs/                    # Test plans: existing scenarios and the missing-scenarios plan
 ├── tests/
-│   ├── api/                  # REST, GraphQL and OpenAPI specs, fixtures, clients and Zod schemas
+│   ├── api/                  # REST, GraphQL, timing and OpenAPI specs, fixtures, clients and Zod schemas
 │   │   └── destructive/      # Data-reset specs, run last
 │   ├── data/                 # Reference data and unique-data factories
-│   ├── ui/                   # UI specs, fixtures, auth setup
+│   ├── ui/                   # UI specs, fixtures, auth setup, planner seed
 │   │   ├── e2e/              # Multi-screen journeys
-│   │   ├── mocks/            # page.route() network mocks
+│   │   ├── mocks/            # page.route() network mocks (users, account, timing)
 │   │   └── pages/            # Page objects
-│   └── utils/                # Credential lookup and data-safety guards
-├── .claude/                  # Orchestrator skill and writer/healer agents
+│   └── utils/                # Credentials, data-safety guards, CSV, download and regexp helpers
+├── .claude/                  # Orchestrator skill; writer, healer, planner and generator agents
 ├── .github/                  # CI workflow and Dependabot config
-├── .mcp.json                 # Playwright MCP server
+├── .mcp.json                 # playwright and playwright-test MCP servers
 └── playwright.config.ts      # Environments, projects, reporters, web server
 ```
 
@@ -201,18 +253,38 @@ report pages from the saved history, and `npm run test:report` to open Playwrigh
 
 ### Playwright fixtures
 
-| Fixture                  | Defined in              | Provides                                                                  |
-| ------------------------ | ----------------------- | ------------------------------------------------------------------------- |
-| `usersApi`               | `tests/api/fixtures.ts` | Authenticated, schema-validating REST client                              |
-| `graphqlApi`             | `tests/api/fixtures.ts` | Authenticated GraphQL client                                              |
-| `apiTestUser`            | `tests/api/fixtures.ts` | A unique user created for the test and deleted afterwards                 |
-| `testData`               | `tests/api/fixtures.ts` | Read-only reference data from `tests/data/users.ts`                       |
-| `loginPage`, `usersPage` | `tests/ui/fixtures.ts`  | Page objects for the current page                                         |
-| `authenticatedUsersPage` | `tests/ui/fixtures.ts`  | Users screen opened with saved login state                                |
-| `makeAxeBuilder`         | `tests/ui/fixtures.ts`  | Factory for an axe-core builder preset to WCAG 2.1 A/AA                   |
-| `usersApiMock`           | `tests/ui/fixtures.ts`  | `fulfill`, `respondWithUsers`, `abort` and `hold` mocks for the users API |
+API fixtures (`tests/api/fixtures.ts`):
 
-`tests/ui/fixtures.ts` extends the API fixtures with reusable `loginPage` and `usersPage` page objects, plus `authenticatedUsersPage`, which opens the users screen using saved browser state. When login credentials are configured, the `setup` project logs in once and saves the app's local-storage token to `.auth/user.json`; each browser project loads that state for each isolated test context. The `.auth/` directory is ignored by Git because the state contains an authentication token. Login-flow tests still exercise the login form directly. Authenticated tests are skipped when `LOGIN_USERNAME` or `LOGIN_PASSWORD` is missing. `tests/api/fixtures.ts` provides the API key and `apiTestUser` fixtures, while `testData` supplies typed shared values from `tests/data/`. The `testData` fixture itself is read-only; `apiTestUser` is the separate fixture for creating and cleaning up an application record.
+| Fixture                              | Provides                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `apiWorkspace`                       | The workspace the API clients sign in to; unset gives each test a new one                         |
+| `apiKey`                             | One login per test, shared by the REST and GraphQL clients                                        |
+| `usersApi`                           | Authenticated, schema-validating REST client                                                      |
+| `graphqlApi`                         | Authenticated GraphQL client                                                                      |
+| `apiTestUser`                        | A unique user created for the test and deleted afterwards                                         |
+| `accountApi`                         | Registration, password reset, two-step sign-in and the test inbox                                 |
+| `twoFactorUser`                      | A unique self-registered user with two-step verification on                                       |
+| `viewerUser`, `viewerApiKey`         | A self-registered viewer and a login key for them                                                 |
+| `viewerUsersApi`, `viewerGraphqlApi` | REST and GraphQL clients signed in as `viewerUser`                                                |
+| `timingApi`                          | Saved delay and chaos settings for the workspace, turned off after the test                       |
+| `seedWorkspace`                      | `seedWorkspace(n)` adds `n` made-up users via `POST /api/test/seed`; the workspace is reset after |
+| `testData`                           | Read-only reference data from `tests/data/users.ts`                                               |
+
+UI fixtures (`tests/ui/fixtures.ts`, which extends the API fixtures):
+
+| Fixture                                               | Provides                                                                      |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `loginPage`, `usersPage`, `registerPage`              | Page objects for the current page                                             |
+| `forgotPasswordPage`, `resetPasswordPage`, `mailPage` | Page objects for password reset and the test inbox                            |
+| `userDetailPage`, `playgroundPage`                    | Page objects for the user detail page and the playground                      |
+| `appHeader`, `networkSettings`                        | The shared header (theme, signed-in user) and its network settings dialog     |
+| `authenticatedUsersPage`                              | Users screen opened with saved login state                                    |
+| `isolatedUsersPage`                                   | Users screen signed in to the browser's own workspace with the `apiKey` login |
+| `viewerUsersPage`                                     | Users screen after `viewerUser` has signed in through the login page          |
+| `makeAxeBuilder`                                      | Factory for an axe-core builder preset to WCAG 2.1 A/AA                       |
+| `usersApiMock`, `accountApiMock`, `timingApiMock`     | `fulfill`, `abort` and `hold` mocks (plus `respondWithUsers` for users)       |
+
+When login credentials are configured, the `setup` project logs in once and saves the browser state (the HttpOnly `session` cookie and the workspace name in local storage) to `.auth/user.json`, or to `AUTH_STATE_PATH` if set; each browser project loads that state for each isolated test context. UI fixtures set `apiWorkspace` from that state, so API setup reaches the same workspace (see [Workspaces](#workspaces)). The `.auth/` directory is ignored by Git because the state contains an authentication token. Login-flow tests still exercise the login form directly. Authenticated tests are skipped when `LOGIN_USERNAME` or `LOGIN_PASSWORD` is missing. `tests/api/fixtures.ts` provides the API key and `apiTestUser` fixtures, while `testData` supplies typed shared values from `tests/data/`. The `testData` fixture itself is read-only; `apiTestUser` is the separate fixture for creating and cleaning up an application record.
 
 Import the extended `test` in specs that use these fixtures:
 
@@ -240,15 +312,24 @@ test('shows a created user', async ({ authenticatedUsersPage, apiTestUser }) => 
 - `tests/api/utils/users-api-client.ts` centralizes authenticated user API operations and lists them in
   `usersApiOperations` for the contract test.
 - `tests/api/utils/graphql-client.ts` holds the GraphQL documents and an authenticated client.
+- `tests/api/utils/account-api-client.ts` registers users, requests password resets, starts two-step sign-in and
+  reads the test inbox (`GET /api/mail`) for a workspace.
+- `tests/api/utils/timing-api-client.ts` reads and saves workspace delay and chaos settings
+  (`/api/test/timing`) and sends requests with a per-request delay.
 - `tests/api/utils/openapi.ts` fetches the published OpenAPI document and compares response schemas with Zod schemas.
-- `tests/api/utils/schemas.ts` defines Zod schemas for login, user, user-list, and count responses. The API client validates each successful JSON response and reports status, JSON, or schema errors with the endpoint path. Unknown response fields are stripped from parsed user objects.
+- `tests/api/utils/schemas.ts` defines Zod schemas for login, users and full user records, counts, messages and
+  errors, registration, mail, timing settings, and import and bulk-delete results. The API client validates each successful JSON response and reports status, JSON, or schema errors with the endpoint path. Unknown response fields are stripped from parsed user objects.
 - `tests/data/factories.ts` creates unique user data for tests.
 - `tests/utils/environment.ts` provides shared credential lookup and guards API data changes to loopback or allowlisted test hosts.
+- `tests/utils/csv.ts` parses the app's CSV export; `tests/utils/download.ts` clicks a control and returns the
+  download with its text; `tests/utils/regexp.ts` escapes text for use in a regular expression.
 
 ### Known app defects
 
 Tests for app defects that are not fixed yet use `test.fail()` with an `app-defect` annotation. They pass while the
-defect exists and fail once it is fixed, so they can be turned into ordinary tests.
+defect exists and fail once it is fixed, so they can be turned into ordinary tests. Current defects: the OpenAPI
+document does not list the 403 a viewer gets for every write, and several screens and dialogs fail axe's
+colour-contrast rule.
 
 ## Formatting and linting
 
@@ -272,7 +353,14 @@ weekly npm and GitHub Actions updates.
 
 ## Playwright MCP in VS Code
 
-The root `.mcp.json` configures the official `@playwright/mcp` server for Copilot in VS Code. Claude Code reads the same file; the orchestrator's agents use it to explore the running app. Open this folder in VS Code, trust the workspace/server when prompted, then start or enable the `playwright` MCP server from the MCP servers UI. If VS Code does not load workspace-root MCP configuration, enable the `chat.mcp.workspaceRootConfig.enabled` setting or add the same server through **Chat: Open Customizations → MCP Servers**.
+The root `.mcp.json` configures two MCP servers:
+
+- `playwright`: the official `@playwright/mcp` browser server, for Copilot in VS Code. The orchestrator's writer and
+  healer agents use it to explore the running app.
+- `playwright-test`: Playwright's test server (`npx playwright run-test-mcp-server`). The planner and generator
+  agents use its browser, planner and generator tools; it starts from `tests/ui/seed.spec.ts`.
+
+Claude Code reads the same file. Open this folder in VS Code, trust the workspace/server when prompted, then start or enable the `playwright` MCP server from the MCP servers UI. If VS Code does not load workspace-root MCP configuration, enable the `chat.mcp.workspaceRootConfig.enabled` setting or add the same server through **Chat: Open Customizations → MCP Servers**.
 
 The MCP server is an agent-facing browser tool; automated test runs use Playwright Test directly. Playwright MCP may launch browser sessions independently of the test runner.
 
@@ -331,3 +419,16 @@ don't add entries to the cumulative test history.
 | `.claude/agents/playwright-test-writer.md`    | Explores the app with Playwright MCP and writes the tests                 |
 | `.claude/agents/playwright-test-healer.md`    | Diagnoses failures and fixes test defects only (never weakens assertions) |
 | `docs/test-writing-standards.md`              | The writing standard both agents follow                                   |
+
+## Test plans (planner and generator agents)
+
+Separately from the orchestrator, `.claude/agents/` includes Playwright's own planner and generator agents, which use
+the `playwright-test` MCP server:
+
+- `playwright-test-planner` explores the app from `tests/ui/seed.spec.ts` and saves a test plan under `specs/`.
+- `playwright-test-generator` turns one scenario from a plan into a test by driving the browser and recording the
+  steps.
+
+`specs/` holds the plans: `existing-scenarios.md` lists every automated scenario, and `missing-scenarios.plan.md` is
+the plan the current registration, password-reset, mail, playground, roles, resilience and user-detail suites were
+written from. Tests written this way still follow `docs/test-writing-standards.md`.
